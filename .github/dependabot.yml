@@ -12,6 +12,8 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     groups: { npm-minor: { update-types: [minor, patch] } }
+    ignore: # Angular supports one TypeScript minor; `ng update` moves it with Angular
+      - { dependency-name: typescript, update-types: [version-update:semver-major, version-update:semver-minor] }
   - package-ecosystem: github-actions
     directories: [/, /template]
     schedule: { interval: weekly }
