@@ -70,13 +70,11 @@ jobs:
       - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with: { tool: just }
       - run: cd e2e && npm ci && npx playwright install --with-deps chromium
-      # Image layers come from the GitHub Actions cache: only what changed is rebuilt.
-      # `just e2e-stack` then builds on the same builder and finds them there.
+      # Image layers cached between runs; `just e2e-stack` then reuses this builder.
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
         with:
           source: .
-          files: compose.yaml
           targets: backend,frontend
           set: |
             backend.cache-from=type=gha,scope=backend

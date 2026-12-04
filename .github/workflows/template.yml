@@ -73,13 +73,11 @@ jobs:
         run: |
           git config --global user.name ci && git config --global user.email ci@example.com
           bash new.sh demo-app "$RUNNER_TEMP"
-      # Image layers (dev container, backend, frontend) come from the GitHub Actions cache;
-      # `docker compose` then builds on the same builder and finds them there.
+      # Image layers cached between runs; later `docker compose` builds reuse this builder.
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
         with:
           source: ${{ runner.temp }}/demo-app
-          files: compose.yaml
           targets: dev,backend,frontend
           set: |
             dev.cache-from=type=gha,scope=dev
@@ -88,7 +86,7 @@ jobs:
             backend.cache-to=type=gha,scope=backend,mode=max,ignore-error=true
             frontend.cache-from=type=gha,scope=frontend
             frontend.cache-to=type=gha,scope=frontend,mode=max,ignore-error=true
-      # The dev container's Rust build output and crate downloads, kept between runs.
+      # The dev container's Rust build output and crates (see dev-cache.compose.yaml).
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/dev-cache
