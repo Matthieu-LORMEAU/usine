@@ -66,8 +66,6 @@ jobs:
       COMPOSE_FILE: compose.yaml:${{ github.workspace }}/.github/dev-cache.compose.yaml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Free disk space (the runner's preinstalled SDKs we don't use)
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
       - name: Create a project
         env: { BLUEPRINT_DIR: "${{ github.workspace }}" }
         run: |
