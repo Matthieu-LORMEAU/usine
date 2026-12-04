@@ -87,7 +87,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26 }
       - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
-        with: { tool: "just,actionlint" }
+        with: { tool: just }
       - name: Production-like stack + Playwright, backup image, workflows
         working-directory: ${{ runner.temp }}/demo-app
         run: |
@@ -97,4 +97,4 @@ jobs:
           # every variable of .env.example set to a dummy value
           for var in $(grep -oE '^[A-Z0-9_]+' .env.example) IMAGE_PREFIX TAG; do export "$var=x"; done
           docker compose -f deploy/compose.prod.yaml config --quiet
-          actionlint
+          docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
