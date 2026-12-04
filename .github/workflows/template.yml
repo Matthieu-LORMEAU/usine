@@ -91,6 +91,8 @@ jobs:
       - name: Production-like stack + Playwright, workflows
         working-directory: ${{ runner.temp }}/demo-app
         run: |
+          # Docker created this mount point (for the dev container's volume) as root.
+          sudo chown "$(id -u):$(id -g)" e2e/node_modules
           (cd e2e && npm ci && npx playwright install --with-deps chromium)
           just e2e-stack
           docker compose down
