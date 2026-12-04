@@ -10,18 +10,18 @@ sign-in (Google + email/password), CI, deployment to one server with HTTPS, and 
 You need git. To work on the project: Docker and VS Code with the Dev Containers extension.
 Replace `my-app` with your project's name (lowercase letters, digits, dashes).
 
-**macOS, Linux, WSL, Git Bash**
+**In a bash terminal** (macOS, Linux, WSL, Git Bash)
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Matthieu-LORMEAU/usine/main/new.sh | bash -s my-app
 ```
 
-**Windows PowerShell**
+**In PowerShell** (Windows; don't use the bash line there: `bash` in PowerShell starts WSL)
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Matthieu-LORMEAU/usine/main/new.ps1))) my-app
 ```
 
 While this repository is private, the commands above can't download the script. With the
-[GitHub CLI](https://cli.github.com/) signed in (`gh auth login`), use instead:
+[GitHub CLI](https://cli.github.com/) signed in (`gh auth login`), use instead (bash, then PowerShell):
 
 ```bash
 gh api repos/Matthieu-LORMEAU/usine/contents/new.sh -H "Accept: application/vnd.github.raw" | bash -s my-app
