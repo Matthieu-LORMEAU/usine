@@ -131,7 +131,7 @@ Rust DTOs + routes (utoipa)  ──▶  openapi.json  ──▶  ng-openapi-gen 
 | `cargo nextest run -p <crate>` | while coding | tests of the touched crate |
 | `just quick` | while coding | `cargo check` + `tsc` |
 | `just verify-backend` / `verify-frontend` | before finishing (Stop hook) | fmt, clippy, `.sqlx` cache refresh, machete, squawk, tests / prettier, eslint, knip, build, tests |
-| CI `check` | every PR | the above + coverage ≥ 80 % (both sides, every source file counts), cargo-deny, npm audit, generated-code check, Docker images + Playwright |
+| CI `check` | every PR | the above + coverage ≥ 80 % (both sides, every file but generated code and wiring), cargo-deny, npm audit, generated-code check, Docker images + Playwright. Rust builds and image layers are cached between runs |
 
 **Hooks** (`.claude/settings.json`, run with `bash`, need `jq`):
 - **PostToolUse**: formats each edited file (rustfmt with the pinned toolchain, prettier).
