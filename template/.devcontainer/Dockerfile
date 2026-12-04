@@ -5,7 +5,7 @@ FROM node:26-trixie-slim AS node
 FROM mcr.microsoft.com/devcontainers/base:trixie
 # Firewall tools; Playwright's system libraries come further down.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      jq iptables ipset dnsutils build-essential pkg-config \
+      jq iptables ipset dnsutils dnsmasq-base build-essential pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/
