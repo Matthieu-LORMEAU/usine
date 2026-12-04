@@ -66,6 +66,8 @@ jobs:
       COMPOSE_FILE: compose.yaml:.github/dev-cache.compose.yaml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Room for cold builds: deletes unused preinstalled SDKs in the background while images build.
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL >/dev/null 2>&1 &
       - name: Create a project
         env: { BLUEPRINT_DIR: "${{ github.workspace }}" }
         run: |
