@@ -1,12 +1,15 @@
 use domain::{
-    notes::{NoteId, NoteTitle},
+    notes::{Note, NoteId, NoteTitle},
     page::Limit,
 };
 use sqlx::PgExecutor;
 
-pub struct Note {
-    pub id: NoteId,
-    pub title: String,
+/// Rows were valid when written; one that no longer parses is a decode error, not a panic.
+fn note(id: sqlx::types::Uuid, title: &str) -> Result<Note, sqlx::Error> {
+    Ok(Note {
+        id: NoteId(id),
+        title: NoteTitle::parse(title).map_err(|e| sqlx::Error::Decode(e.into()))?,
+    })
 }
 
 /// Fails with a unique violation (see `crate::is_unique_violation`) if the title is taken.
@@ -17,10 +20,7 @@ pub async fn insert(db: impl PgExecutor<'_>, title: &NoteTitle) -> Result<Note, 
     )
     .fetch_one(db)
     .await?;
-    Ok(Note {
-        id: NoteId(row.id),
-        title: row.title,
-    })
+    note(row.id, &row.title)
 }
 
 /// Newest first. Ids are UUIDv7 (time-ordered), so paging by "older than the last id seen" uses
@@ -40,21 +40,12 @@ pub async fn list(
     )
     .fetch_all(db)
     .await?;
-    Ok(rows
-        .into_iter()
-        .map(|r| Note {
-            id: NoteId(r.id),
-            title: r.title,
-        })
-        .collect())
+    rows.iter().map(|r| note(r.id, &r.title)).collect()
 }
 
 pub async fn find(db: impl PgExecutor<'_>, id: NoteId) -> Result<Option<Note>, sqlx::Error> {
     let row = sqlx::query!("SELECT id, title FROM notes WHERE id = $1", id.0)
         .fetch_optional(db)
         .await?;
-    Ok(row.map(|r| Note {
-        id: NoteId(r.id),
-        title: r.title,
-    }))
+    row.map(|r| note(r.id, &r.title)).transpose()
 }

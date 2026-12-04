@@ -21,11 +21,11 @@ pub struct Note {
     title: String,
 }
 
-impl From<app::notes::Note> for Note {
-    fn from(note: app::notes::Note) -> Self {
+impl From<domain::notes::Note> for Note {
+    fn from(note: domain::notes::Note) -> Self {
         Self {
             id: note.id.0,
-            title: note.title,
+            title: note.title.as_str().to_owned(),
         }
     }
 }

@@ -1,11 +1,14 @@
 <h2>Notes</h2>
-<form (submit)="$event.preventDefault(); add(title)">
+<form (submit)="$event.preventDefault(); add()">
   <label for="note-title">New note</label>
-  <input id="note-title" #title required maxlength="200" />
-  <button type="submit">Add</button>
+  <input id="note-title" [formField]="newNote.title" />
+  <button type="submit" [disabled]="newNote().submitting()">Add</button>
 </form>
 <ul>
   @for (note of notes(); track note.id) {
     <li>{{ note.title }}</li>
   }
 </ul>
+@if (hasMore()) {
+  <button type="button" (click)="loadMore()" [disabled]="loading()">Load more</button>
+}

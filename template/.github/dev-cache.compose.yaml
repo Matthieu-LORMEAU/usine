@@ -1,4 +1,4 @@
-# Blueprint CI only: the dev container keeps its Rust build output and crate downloads in a
+# CI only: the dev container keeps its Rust build output and crate downloads in a
 # host folder (instead of Docker volumes), so actions/cache can save it between runs.
 services:
   dev:

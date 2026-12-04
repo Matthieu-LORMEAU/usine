@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT format('%s.%s', c.conrelid::regclass, a.attname) AS \"foreign_key!\"\n               FROM pg_constraint c\n               JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]\n               WHERE c.contype = 'f'\n                 AND NOT EXISTS (\n                     SELECT 1 FROM pg_index i\n                     WHERE i.indrelid = c.conrelid\n                       AND (i.indkey::int2[])[0:cardinality(c.conkey) - 1] @> c.conkey)\n               ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "foreign_key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "c04beb870bb01fdce08a0e896d66cc959b0b70ac532b71cc362c0a05a3f05b4f"
+}

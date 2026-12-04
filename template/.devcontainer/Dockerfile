@@ -1,5 +1,5 @@
 # Development environment: everything the project and its checks need. Started by
-# `docker compose run --rm dev` (any editor) or by editors that support dev containers.
+# `docker compose run --rm dev`.
 FROM node:26-trixie-slim AS node
 
 FROM mcr.microsoft.com/devcontainers/base:trixie

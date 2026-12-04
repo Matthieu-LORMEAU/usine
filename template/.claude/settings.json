@@ -12,15 +12,15 @@
       "Bash(cargo add *)", "Bash(npm install *)", "Bash(npm i *)", "Bash(npm uninstall *)",
       "Bash(git push *)", "Bash(git reset *)", "Bash(git rebase *)", "Bash(git restore *)",
       "Bash(git checkout *)", "Bash(git clean *)", "Bash(git stash *)",
-      "Edit(/justfile)", "Write(/justfile)",
-      "Edit(/.claude/**)", "Write(/.claude/**)",
-      "Edit(/.github/**)", "Write(/.github/**)",
-      "Edit(/.devcontainer/**)", "Write(/.devcontainer/**)"
+      "Edit(/justfile)", "Edit(/.claude/**)", "Edit(/.github/**)", "Edit(/.devcontainer/**)",
+      "Edit(/backend/Cargo.toml)", "Edit(/backend/clippy.toml)", "Edit(/backend/deny.toml)",
+      "Edit(/backend/rust-toolchain.toml)", "Edit(/.squawk.toml)",
+      "Edit(/frontend/eslint.config.mjs)", "Edit(/frontend/angular.json)",
+      "Edit(/frontend/tsconfig*.json)", "Edit(/frontend/knip.json)"
     ],
     "deny": [
-      "Edit(/frontend/src/app/api/**)", "Write(/frontend/src/app/api/**)",
-      "Edit(/backend/.sqlx/**)", "Write(/backend/.sqlx/**)",
-      "Read(/.env)", "Edit(/.env)", "Write(/.env)",
+      "Edit(/frontend/src/app/api/**)", "Edit(/backend/.sqlx/**)",
+      "Read(/.env)", "Edit(/.env)",
       "Bash(git push --force*)", "Bash(git push -f*)"
     ]
   },

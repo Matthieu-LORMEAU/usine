@@ -12,7 +12,3 @@ workspace = true
 domain.workspace = true
 log.workspace = true
 sqlx.workspace = true
-
-# The layering allows db → domain even while no query uses a domain type yet.
-[package.metadata.cargo-machete]
-ignored = ["domain"]

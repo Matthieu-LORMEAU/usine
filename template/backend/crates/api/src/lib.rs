@@ -4,12 +4,18 @@ mod error;
 mod health;
 mod notes; // example: notes
 
-use std::time::Duration;
+use std::{any::Any, time::Duration};
 
-use axum::{Router, http::StatusCode};
+use axum::{
+    BoxError, Router,
+    error_handling::HandleErrorLayer,
+    http::StatusCode,
+    response::{IntoResponse, Response},
+};
+use tower::{ServiceBuilder, timeout::TimeoutLayer};
 use tower_http::{
+    catch_panic::CatchPanicLayer,
     request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer},
-    timeout::TimeoutLayer,
     trace::{DefaultOnResponse, TraceLayer},
 };
 use tracing::Level;
@@ -41,7 +47,18 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
 pub fn router(state: AppState) -> Router {
     let (router, _) = routes().split_for_parts();
     router
-        .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, Duration::from_secs(30)))
+        .fallback(async || ApiError::new(StatusCode::NOT_FOUND, "Nothing exists at this address."))
+        .method_not_allowed_fallback(async || {
+            ApiError::new(StatusCode::METHOD_NOT_ALLOWED, "This address doesn't accept this method.")
+        })
+        .layer(CatchPanicLayer::custom(panic_to_problem))
+        .layer(
+            ServiceBuilder::new()
+                .layer(HandleErrorLayer::new(async |_: BoxError| {
+                    ApiError::new(StatusCode::SERVICE_UNAVAILABLE, "The server took too long. Please try again.")
+                }))
+                .layer(TimeoutLayer::new(Duration::from_secs(30))),
+        )
         .layer(PropagateRequestIdLayer::x_request_id())
         .layer(
             // Logs method, path (never the query: it can hold personal data) and request id.
@@ -58,4 +75,31 @@ pub fn router(state: AppState) -> Router {
         )
         .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid))
         .with_state(state)
+}
+
+/// A panicking handler answers a logged 500 Problem instead of dropping the connection.
+fn panic_to_problem(panic: Box<dyn Any + Send>) -> Response {
+    let message = panic
+        .downcast_ref::<&str>()
+        .copied()
+        .or_else(|| panic.downcast_ref::<String>().map(String::as_str))
+        .unwrap_or("non-string payload");
+    ApiError::internal(format_args!("panic: {message}")).into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use axum::{body::to_bytes, http::StatusCode};
+
+    use super::*;
+
+    #[tokio::test]
+    async fn a_panic_becomes_a_500_problem_without_its_message() {
+        let response = panic_to_problem(Box::new("index out of bounds"));
+        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let body = String::from_utf8_lossy(&body);
+        assert!(body.contains("Something went wrong"));
+        assert!(!body.contains("index out of bounds"));
+    }
 }

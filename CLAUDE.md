@@ -5,6 +5,8 @@ template/CLAUDE.md guides work inside a project; this file guides work on the bl
 
 - Lean: the smallest idiomatic change, with the standard tool for the job. Before adding an
   argument, check the tool's default and leave out what restates it. Comments: one line of *why*.
+- Code in template/ is what the AI copies: KISS, but secure, performant and idiomatic for the
+  version in use (check the official docs for the current recommended API).
 - template/ must work as created: the `template` workflow proves it (all checks, Docker stack,
   Playwright, `just remove-example`). Keep BLUEPRINT.md and the template README in step.
 - Out of scope: production (deploy, backups, monitoring), sign-in, sandboxing the AI.

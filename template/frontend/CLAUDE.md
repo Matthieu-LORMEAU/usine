@@ -5,6 +5,7 @@ Follow the official Angular style guide and CLI defaults. Create files with `npx
 - Standalone components, signals, `input()`/`output()`, `inject()`, `@if`/`@for`, zoneless.
 - Organize by feature area (src/app/<feature>/), not by type (no components/, services/ folders).
 - State: signals in services. No NgRx or other state library unless asked.
+- Forms: signal forms (`@angular/forms/signals`); disable submit while `submitting()`.
 - HTTP: only through the generated client in src/app/api/ (never edit it; `just gen-api`),
   e.g. `inject(Api).invoke(listOrders, { limit: 20 })`.
 - Errors from the API are Problem Details. `problemInterceptor` (src/app/errors.ts) shows their

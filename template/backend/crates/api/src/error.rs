@@ -32,10 +32,6 @@ impl ApiError {
         }
     }
 
-    pub fn unauthorized() -> Self {
-        Self::new(StatusCode::UNAUTHORIZED, "Please sign in.")
-    }
-
     /// Logs the cause; the user only sees a generic message.
     pub fn internal(error: impl std::fmt::Display) -> Self {
         tracing::error!(%error, "internal error");

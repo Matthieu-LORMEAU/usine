@@ -1,4 +1,4 @@
-# Must pass before anything merges: make the "check" jobs required in branch protection.
+# Must pass before anything merges: make the "check" job required in branch protection.
 name: check
 on:
   pull_request:
@@ -15,71 +15,43 @@ concurrency:
 # Actions are pinned to commit SHAs (a tag can be moved by whoever controls the action);
 # Dependabot keeps them up to date.
 jobs:
-  backend:
+  # Every check runs in the dev container you work in, then Playwright against the Docker stack.
+  check:
     runs-on: ubuntu-latest
-    services:
-      db:
-        image: postgres:19-alpine
-        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: app }
-        ports: ["5432:5432"]
-        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/app
+      COMPOSE_FILE: compose.yaml:.github/dev-cache.compose.yaml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: cd backend && rustup toolchain install # version + components from rust-toolchain.toml
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with: { workspaces: backend }
-      - id: tools # the versions the dev container has too
-        run: echo "cargo=$(grep -vE '^(#|squawk-cli@)' .devcontainer/tool-versions | paste -sd, -)" >> "$GITHUB_OUTPUT"
-      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
-        with: { tool: "${{ steps.tools.outputs.cargo }}" }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
-      - run: npm install -g "$(grep '^squawk-cli@' .devcontainer/tool-versions)"
-      - run: just ci-backend
-      - name: Generated API client is up to date
-        run: |
-          (cd frontend && npm ci)
-          just prepare
-          just gen-api
-          if [ -n "$(git status --porcelain -- frontend/src/app/api backend/.sqlx)" ]; then
-            git status --porcelain -- frontend/src/app/api backend/.sqlx
-            echo "::error::Generated code is stale: run 'just prepare' and 'just gen-api', then commit."
-            exit 1
-          fi
-
-  frontend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
-      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
-        with: { tool: just }
-      - run: cd frontend && npm ci
-      - run: just ci-frontend
-
-  # Builds both images and runs Playwright against the production-like stack.
-  e2e:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version: 26, cache: npm, cache-dependency-path: e2e/package-lock.json }
-      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
-        with: { tool: just }
-      - run: cd e2e && npm ci && npx playwright install --with-deps chromium
-      # Image layers cached between runs, loaded so `just e2e-stack` reuses them.
+      # Image layers cached between runs, loaded so later `docker compose` builds reuse them.
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
         with:
           source: .
-          targets: backend,frontend
+          targets: dev,backend,frontend
           load: true
           set: |
+            dev.cache-from=type=gha,scope=dev
+            dev.cache-to=type=gha,scope=dev,mode=max,ignore-error=true
             backend.cache-from=type=gha,scope=backend
             backend.cache-to=type=gha,scope=backend,mode=max,ignore-error=true
             frontend.cache-from=type=gha,scope=frontend
             frontend.cache-to=type=gha,scope=frontend,mode=max,ignore-error=true
+      # The dev container's Rust build output and crates (see dev-cache.compose.yaml).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/dev-cache
+          key: dev-cargo-${{ hashFiles('backend/Cargo.lock', 'backend/rust-toolchain.toml') }}
+          restore-keys: dev-cargo-
+      - name: Checks, coverage, supply chain, generated code up to date
+        run: |
+          docker compose run --rm dev bash -c '
+            set -e
+            just ci-backend ci-frontend gen-api
+            if [ -n "$(git status --porcelain)" ]; then
+              git status --porcelain
+              echo "::error::Generated code is stale: run just verify and just gen-api, then commit."
+              exit 1
+            fi'
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
+        with: { tool: just }
       - run: just e2e-stack

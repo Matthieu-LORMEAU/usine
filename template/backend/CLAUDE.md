@@ -3,7 +3,8 @@
 ## Crates (dependency direction is enforced by Cargo.toml)
 api → app → domain,  app → db → domain
 - domain: pure types + business rules. No IO, no async, no sqlx/axum/tokio.
-  Validated newtypes (`Email`, `OrderId`), enums for states. Parse, don't validate.
+  Entities and validated newtypes (`Order`, `Email`, `OrderId`), enums for states. Parse, don't
+  validate: db maps rows into these types.
 - db: SQLx queries only, `sqlx::query!`/`query_as!`/`query_scalar!` (compile-time checked).
   Functions take `db: impl PgExecutor<'_>` so they work on the pool and inside transactions.
 - app: use cases (`place_order`, `checkout`). Coordinates domains and db calls. A use case that
@@ -22,6 +23,8 @@ api → app → domain,  app → db → domain
   `ApiError::internal` (logged, generic message to the user).
 - Lists take a `domain::page::Limit` and page by "older than the last id" (ids are UUIDv7), not OFFSET.
 - No query inside a loop: load related rows for a whole list in one query (`WHERE id = ANY($1)`).
+- Every foreign key gets an index (a db test checks it; list a deliberate exception in
+  `FOREIGN_KEYS_WITHOUT_INDEX`).
 - New migration: `sqlx migrate add <name>`, then `just migrate`. Never edit an applied one.
   Start it with `SET LOCAL lock_timeout = '1s'; SET LOCAL statement_timeout = '5s';` (squawk checks).
 - Index on an existing table: its own migration, outside a transaction, built without locking:

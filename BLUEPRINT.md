@@ -28,7 +28,7 @@ folder with the project's name (see README.md). Section 15 says what is validate
 | Frontend runtime/build | Node.js | 26 LTS |
 | API client | ng-openapi-gen (typed functions from OpenAPI) | 1.1 |
 | E2E tests | Playwright + axe (accessibility) | 1.65 |
-| Task runner and check tools | just, nextest, llvm-cov, deny, machete, sqlx-cli, squawk | pinned in `.devcontainer/tool-versions` |
+| Task runner and check tools | just, nextest, llvm-cov, deny, sqlx-cli, squawk | pinned in `.devcontainer/tool-versions` |
 | Local stack | Docker Compose, nginx, distroless | Debian 13, Alpine |
 
 Versions are pinned by lockfiles (`Cargo.lock` and `package-lock.json` ship with the template)
@@ -130,7 +130,7 @@ Rust DTOs + routes (utoipa)  ──▶  openapi.json  ──▶  ng-openapi-gen 
 |---|---|---|
 | `cargo nextest run -p <crate>` | while coding | tests of the touched crate |
 | `just quick` | while coding | `cargo check` + `tsc` |
-| `just verify-backend` / `verify-frontend` | before finishing (Stop hook) | fmt, clippy, `.sqlx` cache refresh, machete, squawk, tests / prettier, eslint, knip, build, tests |
+| `just verify-backend` / `verify-frontend` | before finishing (Stop hook) | fmt, clippy, `.sqlx` cache refresh, squawk, tests / prettier, eslint, knip, build, tests |
 | CI `check` | every PR | the above + coverage ≥ 80 % (both sides, every file but generated code and wiring), cargo-deny, npm audit, generated-code check, Docker images + Playwright. Rust builds and image layers are cached between runs |
 
 **Hooks** (`.claude/settings.json`, run with `bash`, need `jq`):
@@ -163,7 +163,7 @@ For unattended runs, say "no checkpoint".
 
 ## 7. Staying lean
 
-- **Tools remove bloat**: clippy and rustfmt, `cargo machete` (unused deps), `knip` (unused
+- **Tools remove bloat**: clippy and rustfmt, cargo's unused-dependency lint, `knip` (unused
   TS files/exports/deps), angular-eslint, prettier.
 - **CLAUDE.md rules**: smallest change; no unrequested features or abstractions; no comments
   restating code; no dependency without asking; short replies.
@@ -176,23 +176,29 @@ For unattended runs, say "no checkpoint".
 
 | Rule | Enforced by |
 |---|---|
-| No `unwrap`/`expect`, `unsafe`, `as`, `todo!`, `dbg!`, `println!` | clippy lints, `-D warnings` |
+| No `unwrap`/`expect`, `unsafe`, `as`, `todo!`, `dbg!`, `println!` | clippy lints, every warning an error |
+| No panics: `panic!`, `unimplemented!`, `v[i]`, `&s[..n]` (tests excepted); a panic that slips through answers a logged 500 Problem | clippy lints, catch-panic layer |
+| Every error, including unknown routes, wrong methods and timeouts, is a Problem Details response | api fallbacks + timeout handler, HTTP tests |
+| A promise neither awaited nor `void`ed; `console.log` | type-aware eslint |
+| A foreign key without an index | `db` test reading the catalog (allowlist for deliberate exceptions) |
+| Unused dependencies | cargo's lint, knip |
 | No `#[allow]`: only `#[expect(lint, reason = "...")]`, visible in review | clippy `allow_attributes*` |
-| No `any`, `!`, `as` (except tests), `@ts-ignore`, `eslint-disable` | eslint config (`noInlineConfig`) |
+| No `any`, `!`, `as` (except tests), `@ts-ignore`, `@ts-expect-error`, `eslint-disable` | eslint config (`noInlineConfig`) |
 | Template type errors | strict TypeScript 6 + `strictTemplates` |
 | SQL that doesn't match the schema; stale query cache | `sqlx::query!` at compile time; `verify` regenerates `.sqlx/`, CI fails if the committed one is stale |
 | No unapproved dependency | CI `dependencies` workflow (lockfile change needs the `deps-approved` label, removed again by a later lockfile change) |
 | Locking migrations (missing timeouts, blocking index builds) | squawk |
 | Known-vulnerable or non-permissive dependencies | cargo-deny, npm audit |
 | Generated code edited by hand or stale | permission deny + CI regeneration check |
-| Untested code | coverage ≥ 80 %, counting every source file |
+| Untested code | coverage ≥ 80 % on each side (generated code and wiring excepted), with and without the example |
 | Accessibility | angular-eslint accessibility rules + axe in Playwright |
 | Inline or third-party scripts | Content-Security-Policy in nginx, checked by Playwright |
 
 **Permissions** (`.claude/settings.json`):
 - *allow*: routine commands (just, cargo check/test/clippy, ng, git add/commit/switch).
 - *ask*: adding dependencies, git push/reset/restore/checkout/clean, and editing the files
-  that define the guardrails (justfile, `.claude/`, `.github/`, `.devcontainer/`).
+  that define the guardrails (justfile, `.claude/`, `.github/`, `.devcontainer/`) or configure
+  the checks (lint, toolchain, coverage and TypeScript settings).
 - *deny*: editing generated code, reading/editing `.env`, force push.
 
 These shape how the AI works; they are not a sandbox. How you run the AI (permission mode,
@@ -221,14 +227,15 @@ migrate (one-shot) runs before the backend starts
 
 The dev container is where you and the AI develop: same Rust, Node, tools, Claude Code and a
 running Postgres on every machine. `docker compose run --rm dev` opens it (only Docker needed,
-any editor edits the files); editors that support dev containers can open the same container.
+any editor edits the files).
 
 - Starts as root to give the container user your user id on Linux hosts (so both can write the
   files) and to fix volume ownership, then continues as `vscode`.
 - Asks once for your git name and email (stored in the project's `.git/config`).
 - Installs npm dependencies only when a lockfile changed, applies migrations.
-- Docker-based commands (`just up`, `just e2e-stack`) run on the host or in CI;
-  `just e2e` runs Playwright inside the container against dev servers.
+- Docker-based commands (`just up`, `just e2e-stack`) run on the host or in CI (the host needs
+  only Docker and just; Playwright runs in the dev container). `just e2e` runs Playwright
+  inside the container against dev servers.
 
 ---
 
@@ -237,8 +244,7 @@ any editor edits the files); editors that support dev containers can open the sa
 1. Run the command from README.md with a project name: you get a folder with one commit.
    Only git is needed; the scripts run on macOS, Linux, WSL, Git Bash and PowerShell.
 2. `cd my-app && docker compose run --rm dev`, then `claude`: describe the features you want.
-3. Push to GitHub and make the `check` jobs (`backend`, `frontend`, `e2e`) and `approved`
-   required in branch protection.
+3. Push to GitHub and make the `check` job and `approved` required in branch protection.
 4. From now on: describe features as acceptance criteria; the AI works on branches via `/tdd`.
    When the notes example has served its purpose: `just remove-example`.
 
@@ -290,14 +296,15 @@ doesn't re-debate them.
 ## 15. Validation status (December 2026)
 
 Proven by the blueprint's `template` workflow on every pull request and weekly (see section 11).
+It runs the same commands as a project's own `check` workflow (all checks in the dev container,
+then Playwright against the Docker stack), with the example and again after
+`just remove-example`.
 Checked by hand in addition:
 - `new.sh` from Git Bash (also piped, and from the private repository through `gh api`) and
   `new.ps1` on Windows PowerShell 5.1, including without a git identity.
 - squawk accepts the documented concurrent-index migration and rejects it without the
   `-- no-transaction` recipe; the Stop hook's `QUESTION:` detection only accepts the start of
   the message.
-
-Not validated: opening the dev container from an editor ("Reopen in Container").
 
 ## 16. Later / not now
 

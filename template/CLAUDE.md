@@ -13,7 +13,13 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 ## Lean
 - Smallest idiomatic change that solves the task, with the standard tool for the job.
   No unrequested features, options, abstractions or refactors.
-- Prefer std / framework built-ins. Never add a dependency without asking (CI blocks it unapproved).
+- Idiomatic means the current recommended way for the version in use (Rust 2024, Angular 22:
+  signals, signal forms): check the official docs, don't write from older habits.
+- Never hand-roll what a library built for the task already solves (autocomplete, maps,
+  carousels, rich text, charts, dates, solvers, ML models...): use the recognized, widely used,
+  maintained one (typically 10k+ GitHub stars). Judge by what you'd otherwise write: more than
+  a few dozen lines, or code hard to read and maintain, means use the library; a few clear
+  lines mean it's overkill. Ask before adding a dependency (CI blocks it unapproved).
 - No comments that restate code. Comment only a non-obvious *why*.
 - No checks the types already guarantee. Delete dead code, don't comment it out.
 - Replies: what changed + check status. No essays.
@@ -32,6 +38,6 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 ## Never
 - Edit generated code: frontend/src/app/api/, backend/.sqlx/ (regenerate instead).
 - Read or edit .env.
-- Silence checks: `unwrap()`, `unsafe`, `#[allow]`, `any`, `as` casts, `!`, `@ts-ignore` and
-  `eslint-disable` are blocked by lints; if a lint is truly wrong, use
+- Silence checks: `unwrap()`, `unsafe`, `#[allow]`, panics, `any`, `as` casts, `!`, `@ts-ignore`,
+  `@ts-expect-error` and `eslint-disable` are blocked by lints; if a lint is truly wrong, use
   `#[expect(lint, reason = "...")]` (Rust) and say so in your reply.

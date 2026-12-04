@@ -17,11 +17,11 @@ verify: verify-backend gen-api verify-frontend
 
 lint-backend: migrate
     cd backend && cargo fmt --check
-    cd backend && cargo clippy --workspace --all-targets --locked -- -D warnings
+    # Any warning fails, cargo's own too (unused dependencies)
+    cd backend && CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets --locked
     # Keeps backend/.sqlx in step with the queries (the Docker build compiles without a database);
     # commit it with the change. CI fails if the committed cache is stale.
     cd backend && cargo sqlx prepare --workspace -- --all-targets
-    cd backend && cargo machete
     find backend/migrations -name '*.sql' -exec squawk {} +
 
 verify-backend: lint-backend
@@ -58,10 +58,12 @@ ci-frontend: lint-frontend
 e2e:
     cd e2e && npx playwright test
 
-# Playwright against the production-like stack: nginx, CSP, migrations, healthchecks (CI, host)
+# Playwright (in the dev container) against the production-like stack: nginx, CSP, migrations,
+# healthchecks. Runs on your machine (needs only Docker and just) and in CI.
 e2e-stack:
     docker compose up -d --build --wait
-    cd e2e && BASE_URL=http://localhost:8080 npx playwright test || (cd .. && docker compose logs --tail 50 && exit 1)
+    docker compose run --rm dev bash -c 'cd e2e && BASE_URL=http://frontend:8080 npx playwright test' \
+      || (docker compose logs --tail 50 && exit 1)
 
 # Production-like stack on http://localhost:8080
 up:
@@ -78,8 +80,13 @@ remove-example:
       backend/migrations/*_notes.sql frontend/src/app/notes e2e/tests/notes.spec.ts
     touch backend/migrations/.gitkeep
     { git grep -l 'example: notes' -- ':!justfile' || true; } | xargs -r sed -i '/example: notes/d'
-    (cd backend && cargo fmt)
-    (cd frontend && npx prettier --log-level warn --write src/app/app.routes.ts)
+    # Dependencies only the example used (the unused-dependency checks fail on them)
+    (cd backend && cargo remove -q -p domain thiserror uuid && cargo remove -q -p db domain \
+      && cargo remove -q -p app domain && cargo remove -q -p app --dev sqlx \
+      && cargo remove -q -p api domain uuid && cargo remove -q -p api --dev serde_json \
+      && cargo fmt)
+    (cd frontend && npm uninstall --silent @angular/forms \
+      && npx prettier --log-level warn --write src/app/app.routes.ts)
     (cd backend && sqlx database reset -y -f >/dev/null)
     just prepare gen-api
     sed -i '/^# Delete the notes example/,$d' justfile

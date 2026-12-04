@@ -10,7 +10,7 @@ description: Build a new behavior test-first from plain-language acceptance crit
 2. **Tests.** One test per criterion. Test behavior, not functions. Pick the lowest layer that proves it:
    - business rule → `#[test]` in crates/domain (proptest for validated types)
    - use case / persistence → `#[sqlx::test(migrator = "db::MIGRATOR")]` in crates/app
-   - HTTP contract (status, Problem Details, cookies) → `#[sqlx::test(migrator = "app::MIGRATOR")]`
+   - HTTP contract (status, Problem Details) → `#[sqlx::test(migrator = "app::MIGRATOR")]`
      in crates/api/tests/
    - main user flow only → Playwright in /e2e
    - UI behavior → `*.spec.ts`

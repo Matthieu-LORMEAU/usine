@@ -1,12 +1,10 @@
 use domain::{
-    notes::{NoteId, NoteTitle},
+    notes::{Note, NoteId, NoteTitle},
     page::Limit,
 };
 use thiserror::Error;
 
 use crate::{Internal, PgPool};
-
-pub use db::notes::Note;
 
 #[derive(Debug, Error)]
 pub enum NoteError {
@@ -54,7 +52,7 @@ mod tests {
     async fn created_note_can_be_read_back(pool: PgPool) {
         let created = create(&pool, &title("Groceries")).await.unwrap();
         let found = get(&pool, created.id).await.unwrap().unwrap();
-        assert_eq!(found.title, "Groceries");
+        assert_eq!(found, created);
     }
 
     #[sqlx::test(migrator = "db::MIGRATOR")]

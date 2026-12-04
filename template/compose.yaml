@@ -3,7 +3,7 @@
 # Local only: the passwords below are dev defaults.
 
 services:
-  # Started only by `docker compose run dev` (or a dev-container editor), not by `up`.
+  # Started only by `docker compose run dev`, not by `up`.
   dev:
     profiles: [dev]
     build:

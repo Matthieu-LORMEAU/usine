@@ -15,8 +15,6 @@ claude                        # inside it: describe the feature you want
 - The first start asks for your name and email for git commits (kept in this project).
 - `docker compose up --build` (on your machine) runs the production-like app on
   http://localhost:8080: nginx, the backend and Postgres, as Docker images.
-- Editors that support dev containers (VS Code, JetBrains, ...) can open the same container
-  ("Reopen in Container").
 
 ## Working with the AI
 
@@ -24,7 +22,7 @@ claude                        # inside it: describe the feature you want
   skill: it writes the tests first and shows you a table of test names to approve.
 - It works on a branch and can't finish until the tests and checks for what it changed pass.
 - You review the pull request's checks and behavior; CI is the gate to `main` (make the `check`
-  jobs required in the repository's branch protection).
+  job required in the repository's branch protection).
 - Rules for the AI: `CLAUDE.md`, `backend/CLAUDE.md`, `frontend/CLAUDE.md`.
   Settled decisions: `docs/decisions.md`.
 

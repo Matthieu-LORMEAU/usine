@@ -8,15 +8,20 @@ if [ "$(id -u)" = 0 ]; then
   # On Linux hosts the project folder keeps your user id: vscode takes it, so both can write.
   # (Docker Desktop on Windows/macOS maps ownership itself: the folder shows as root.)
   uid=$(stat -c %u /workspace) gid=$(stat -c %g /workspace)
-  if [ "$uid" != 0 ] && [ "$uid" != "$(id -u vscode)" ]; then
+  caps=()
+  if [ "$uid" = 0 ]; then
+    # Only a file's owner (or FOWNER) may set its times, which `cargo sqlx prepare` does;
+    # without it, prepare deletes the whole build instead.
+    caps=(--inh-caps=+fowner --ambient-caps=+fowner)
+  elif [ "$uid" != "$(id -u vscode)" ]; then
     groupmod -o -g "$gid" vscode
     usermod -o -u "$uid" vscode
   fi
   # Named volumes are created root-owned.
   chown vscode:vscode /home/vscode/build frontend/node_modules e2e/node_modules \
     /home/vscode/.claude "$CARGO_HOME/registry"
-  exec setpriv --reuid=vscode --regid=vscode --init-groups env HOME=/home/vscode USER=vscode \
-    bash "$0" "$@"
+  exec setpriv --reuid=vscode --regid=vscode --init-groups "${caps[@]}" \
+    env HOME=/home/vscode USER=vscode bash "$0" "$@"
 fi
 
 mkdir -p "$CARGO_TARGET_DIR"
