@@ -50,6 +50,9 @@ allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
 
 # Password hashing is deliberately slow; unoptimized it makes tests crawl.
+# Line numbers in backtraces, no full debug info: build folder several times smaller, faster builds.
+[profile.dev]
+debug = "line-tables-only"
 [profile.dev.package.argon2]
 opt-level = 3
 [profile.dev.package.blake2]
