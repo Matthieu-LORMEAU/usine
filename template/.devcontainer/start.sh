@@ -3,12 +3,24 @@
 set -euo pipefail
 cd /workspace
 
-# Named volumes are created root-owned.
-sudo chown "$(id -u):$(id -g)" ~/build frontend/node_modules e2e/node_modules ~/.claude \
-  "$CARGO_HOME/registry"
-mkdir -p "$CARGO_TARGET_DIR"
+# Root part: runs first, then the script restarts itself as the vscode user.
+if [ "$(id -u)" = 0 ]; then
+  # On Linux hosts the project folder keeps your user id: vscode takes it, so both can write.
+  # (Docker Desktop on Windows/macOS maps ownership itself: the folder shows as root.)
+  uid=$(stat -c %u /workspace) gid=$(stat -c %g /workspace)
+  if [ "$uid" != 0 ] && [ "$uid" != "$(id -u vscode)" ]; then
+    groupmod -o -g "$gid" vscode
+    usermod -o -u "$uid" vscode
+  fi
+  # Named volumes are created root-owned.
+  chown vscode:vscode /home/vscode/build frontend/node_modules e2e/node_modules \
+    /home/vscode/.claude "$CARGO_HOME/registry"
+  bash .devcontainer/init-firewall.sh
+  exec setpriv --reuid=vscode --regid=vscode --init-groups env HOME=/home/vscode USER=vscode \
+    bash "$0" "$@"
+fi
 
-sudo bash .devcontainer/init-firewall.sh
+mkdir -p "$CARGO_TARGET_DIR"
 
 # Dependencies: install only when the lockfile changed since the last install.
 for dir in frontend e2e; do

@@ -23,7 +23,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no
     && cargo binstall -y --locked just cargo-nextest cargo-llvm-cov cargo-deny cargo-machete \
       cargo-mutants sqlx-cli \
     && rm -rf $CARGO_HOME/registry \
-    && chown -R vscode:vscode $RUSTUP_HOME $CARGO_HOME
+    && chmod -R a+rwX $RUSTUP_HOME $CARGO_HOME # writable whatever user id vscode gets
 
 RUN npm install -g squawk-cli @anthropic-ai/claude-code && npm cache clean --force
 
@@ -35,8 +35,8 @@ RUN cd /tmp/e2e && npm ci --no-audit --no-fund && npx playwright install --with-
 # The project folder belongs to your user on the host, not to the container user.
 RUN git config --system safe.directory /workspace
 
+# Starts as root (user id, volumes, firewall), then continues as vscode.
 COPY start.sh /usr/local/bin/dev-start
-USER vscode
 WORKDIR /workspace
 ENTRYPOINT ["bash", "/usr/local/bin/dev-start"]
 CMD ["bash"]
