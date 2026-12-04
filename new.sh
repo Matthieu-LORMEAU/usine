@@ -53,8 +53,10 @@ main() {
 $committed: $(pwd)
 
 Next:
-  1. Open the folder in VS Code and choose "Reopen in Container" (needs Docker).
-  2. Read README.md. Before going to production: deploy/RUNBOOK.md.
+  cd $name
+  docker compose run --rm dev     # shell with every tool (first time ~10 min, then seconds)
+  claude                          # inside it: describe the feature you want
+Edit the files with any editor. Before going to production: deploy/RUNBOOK.md
 EOF
 }
 

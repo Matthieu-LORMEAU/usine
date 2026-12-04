@@ -1,4 +1,4 @@
-# Run `just` to list recipes. Runs inside the devcontainer (DATABASE_URL points at its Postgres).
+# Run `just` to list recipes. Runs inside the dev container: `docker compose run --rm dev`.
 
 default:
     @just --list
@@ -18,7 +18,9 @@ verify: verify-backend gen-api verify-frontend
 lint-backend: migrate
     cd backend && cargo fmt --check
     cd backend && cargo clippy --workspace --all-targets --locked -- -D warnings
-    cd backend && cargo sqlx prepare --workspace --check -- --all-targets
+    # Every query has an entry in the committed .sqlx cache (CI also regenerates it: `just prepare`).
+    # Separate build folder: switching SQLX_OFFLINE must not invalidate the main build.
+    cd backend && SQLX_OFFLINE=true CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}/offline" cargo check --workspace --all-targets --locked --quiet
     cd backend && cargo machete
     squawk backend/migrations/*.sql
 
@@ -34,6 +36,10 @@ lint-frontend:
 verify-frontend: lint-frontend
     cd frontend && npx ng test --watch=false
 
+# Regenerate backend/.sqlx after changing a query or the schema (slow: rebuilds the backend)
+prepare:
+    cd backend && cargo sqlx prepare --workspace -- --all-targets
+
 # Regenerate the typed Angular client from the backend OpenAPI spec
 gen-api:
     cd backend && cargo run --quiet --locked -p api --bin openapi > ../openapi.json
@@ -48,7 +54,7 @@ ci-frontend: lint-frontend
     cd frontend && npx ng test --watch=false --coverage
     cd frontend && npm audit --audit-level=high
 
-# Playwright main flows; starts the backend and `ng serve` itself (works in the devcontainer)
+# Playwright main flows; starts the backend and `ng serve` itself (works in the dev container)
 e2e:
     cd e2e && npx playwright test
 

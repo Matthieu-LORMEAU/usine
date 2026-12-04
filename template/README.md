@@ -5,14 +5,19 @@ code while tools, tests and CI catch its mistakes.
 
 ## Start
 
-You need [Docker](https://docs.docker.com/get-docker/) and
-[VS Code](https://code.visualstudio.com/) with the Dev Containers extension.
+You need [Docker](https://docs.docker.com/get-docker/). Edit files with any editor.
 
-1. Open this folder in VS Code → "Reopen in Container". The first start installs everything
-   (about 10 minutes); later starts take seconds.
-2. In the container's terminal: `claude` to work with Claude Code, or `just` to see the commands.
-3. On your computer (not in the container): `just up` (or `docker compose up --build`) runs the
-   production-like app on http://localhost:8080.
+```
+docker compose run --rm dev   # a shell with every tool and a database (first time ~10 min)
+claude                        # inside it: describe the feature you want
+```
+
+- The AI works inside this container: it can't touch the rest of your machine, and it can only
+  reach an allowlist of sites (package registries, GitHub, Anthropic, docs).
+- `docker compose up --build` (on your machine) runs the production-like app on
+  http://localhost:8080.
+- Editors that support dev containers (VS Code, JetBrains, ...) can open the same container
+  ("Reopen in Container").
 
 ## Working with the AI
 

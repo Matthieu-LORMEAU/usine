@@ -247,8 +247,9 @@ migrate (one-shot, app_owner) runs before backend starts;  backup ──▶ off-
 
 ## 12. Devcontainer and remote work
 
-The devcontainer is where you and the AI develop: same Rust, Node, tools and a running Postgres
-on every machine. "Reopen in Container" in VS Code, or the devcontainer CLI.
+The dev container is where you and the AI develop: same Rust, Node, tools, Claude Code and a
+running Postgres on every machine. `docker compose run --rm dev` opens it (only Docker needed,
+any editor edits the files); editors that support dev containers can open the same container.
 
 - **Safe autonomy**: no Docker socket (it would give root on your PC) and an outbound
   allowlist (`init-firewall.sh`: registries, GitHub, Anthropic, Google sign-in, docs).
@@ -264,14 +265,14 @@ on every machine. "Reopen in Container" in VS Code, or the devcontainer CLI.
 
 1. Run the command from README.md with a project name: you get a folder with one commit.
    Only git is needed; the scripts run on macOS, Linux, WSL, Git Bash and PowerShell.
-2. Open it in VS Code → "Reopen in Container" (installs tools, applies migrations).
+2. `cd my-app && docker compose run --rm dev`, then `claude`: describe the features you want.
 3. Push to GitHub; follow `deploy/RUNBOOK.md` "First setup" (branch protection is the key step).
 4. From now on: describe features as acceptance criteria; the AI works on branches via `/tdd`.
 
 **The blueprint repo itself**: `template/` is the product; `new.sh`, `new.ps1`, this file and
 the review prompt stay here and never reach a project. Its `template` workflow creates a
 project on Linux, macOS and Windows (bash, PowerShell 5.1 and 7), checks that it is clean (no
-placeholders, LF endings, executable scripts), then builds its devcontainer, runs all its CI
+placeholders, LF endings, executable scripts), then starts its dev container (`docker compose run`), runs all its CI
 checks inside, and runs the Docker stack with Playwright. Weekly too, so a new tool or image
 release that breaks new projects is noticed. Its Dependabot updates `template/`.
 
@@ -296,9 +297,9 @@ doesn't re-debate them.
 | `backend/` | workspace, lints, skeleton (sign-in, health, errors), tests, `Cargo.lock`, `.sqlx` |
 | `frontend/` | Angular app + lockfile, eslint, prettier, knip, proxy, nginx + security headers |
 | `e2e/` | Playwright config + lockfile, smoke + accessibility tests |
-| `compose.yaml` | local production-like stack, devcontainer database |
+| `compose.yaml` | dev container + database, local production-like stack |
 | `deploy/` | production compose, Caddy, deploy/rollback script, backups, DB roles, runbook |
-| `.devcontainer/` | dev environment + egress firewall |
+| `.devcontainer/` | dev image (all tools baked in), start script, egress firewall |
 | `.github/` | CI, dependency approval, deploy, weekly restore drill, Dependabot |
 | `docs/decisions.md` | decision log |
 
@@ -325,7 +326,7 @@ Validated in Linux containers (Rust 1.100.1, Node 26, Postgres 19, Docker Compos
 
 Not validated here (needs real accounts or GitHub): the full Google callback with a real
 account, the GitHub workflows actually running (the blueprint's `template` workflow, which
-covers the devcontainer build and macOS/Linux creation; the project's deploy, restore drill,
+covers the dev container and macOS/Linux creation; the project's deploy, restore drill,
 Dependabot), Caddy certificates, `just e2e` with dev servers inside the devcontainer.
 
 ---

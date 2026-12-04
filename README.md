@@ -7,7 +7,7 @@ sign-in (Google + email/password), CI, deployment to one server with HTTPS, and 
 
 ## Create a project
 
-You need git. To work on the project: Docker and VS Code with the Dev Containers extension.
+You need git, and Docker to work on the project. Any editor works.
 Replace `my-app` with your project's name (lowercase letters, digits, dashes).
 
 **In a bash terminal** (macOS, Linux, WSL, Git Bash)
@@ -31,7 +31,8 @@ gh api repos/Matthieu-LORMEAU/usine/contents/new.sh -H "Accept: application/vnd.
 ```
 
 You get a folder `my-app/` with its own git history (one commit) and only the project's files.
-Then open it in VS Code → "Reopen in Container", and read its README.
+Then `cd my-app`, `docker compose run --rm dev` (a shell with every tool and a database), and
+`claude` inside it to start asking for features.
 
 ## This repository
 

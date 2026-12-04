@@ -20,7 +20,7 @@ api → app → domain,  app → db → domain
   (logged, generic message to the user).
 - New migration: `sqlx migrate add <name>`, then `just migrate`. Never edit an applied one.
   Start it with `SET LOCAL lock_timeout = '1s'; SET LOCAL statement_timeout = '5s';` (squawk checks).
-- After changing SQL: `cargo sqlx prepare --workspace -- --all-targets`, commit .sqlx/.
+- After changing SQL or the schema: `just prepare`, commit .sqlx/ (verify fails on a missing entry).
 - After changing routes/DTOs: `just gen-api`.
 
 ## Tests

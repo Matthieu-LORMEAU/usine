@@ -69,19 +69,19 @@ jobs:
         run: |
           git config --global user.name ci && git config --global user.email ci@example.com
           bash new.sh demo-app "$RUNNER_TEMP"
-      # Builds the devcontainer the way VS Code does (features, setup.sh, firewall), then runs
-      # the project's CI checks inside it, so the dev environment is tested too.
-      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
-        with:
-          subFolder: ${{ runner.temp }}/demo-app
-          push: never
-          runCmd: |
+      # The dev container exactly as users start it, then the project's CI checks inside it.
+      - name: Checks inside the dev container
+        working-directory: ${{ runner.temp }}/demo-app
+        run: |
+          docker compose run --rm dev bash -c '
             set -e
             just ci-backend
             just ci-frontend
+            just prepare
             just gen-api
             test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
-            if curl -sS -m 5 -o /dev/null https://example.com; then echo "firewall lets example.com through"; exit 1; fi
+            if curl -sS -m 5 -o /dev/null https://example.com; then echo "firewall open"; exit 1; fi
+            claude --version'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26 }
       - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13

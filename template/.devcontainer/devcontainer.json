@@ -1,19 +1,11 @@
 {
+  // For editors that support dev containers (VS Code, JetBrains, Codespaces...).
+  // Same container as `docker compose run --rm dev`.
   "name": "__PROJECT_NAME__",
-  // compose.yaml first: relative paths resolve from the repo root
-  "dockerComposeFile": ["../compose.yaml", "compose.dev.yaml"],
+  "dockerComposeFile": ["../compose.yaml"],
   "service": "dev",
   "runServices": ["dev", "db"],
   "workspaceFolder": "/workspace",
-  // No Docker access inside: the host's Docker socket would give the AI root on your machine.
-  // Run `just up` / `just e2e-stack` on the host; CI runs them too.
-  "features": {
-    "ghcr.io/devcontainers/features/rust:1": { "version": "1.100" },
-    "ghcr.io/devcontainers/features/node:1": { "version": "26" },
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
-  },
-  "postCreateCommand": "bash .devcontainer/setup.sh",
-  // Outgoing traffic only to the allowlist in init-firewall.sh.
-  "postStartCommand": "sudo bash .devcontainer/init-firewall.sh",
-  "forwardPorts": [4200, 8080]
+  "remoteUser": "vscode",
+  "forwardPorts": [4200]
 }

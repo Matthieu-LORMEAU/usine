@@ -17,7 +17,7 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
   - package-ecosystem: docker
-    directories: [/backend, /frontend, /deploy/backup]
+    directories: [/backend, /frontend, /deploy/backup, /.devcontainer]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     ignore: # Postgres majors need a dump/restore: planned by hand (deploy/RUNBOOK.md)

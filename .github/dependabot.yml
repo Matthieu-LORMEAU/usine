@@ -17,7 +17,7 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
   - package-ecosystem: docker
-    directories: [/template/backend, /template/frontend, /template/deploy/backup]
+    directories: [/template/backend, /template/frontend, /template/deploy/backup, /template/.devcontainer]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     ignore:

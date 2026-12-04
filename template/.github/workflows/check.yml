@@ -39,10 +39,11 @@ jobs:
       - name: Generated API client is up to date
         run: |
           (cd frontend && npm ci)
+          just prepare
           just gen-api
           if [ -n "$(git status --porcelain -- frontend/src/app/api backend/.sqlx)" ]; then
             git status --porcelain -- frontend/src/app/api backend/.sqlx
-            echo "::error::Generated code is stale: run 'just gen-api' (and 'cargo sqlx prepare') and commit."
+            echo "::error::Generated code is stale: run 'just prepare' and 'just gen-api', then commit."
             exit 1
           fi
 

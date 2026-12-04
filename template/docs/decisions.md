@@ -28,7 +28,7 @@ One line each: decision, then why. Change by discussion, then update here.
 - Database roles: migrations as app_owner, the API as app_rw (no DDL).
 - Dependencies: the AI asks; CI blocks lockfile changes without the `deps-approved` label;
   Dependabot updates wait 7 days after release.
-- The devcontainer has no Docker socket and an outbound allowlist (safe autonomous runs).
+- The dev container has no Docker socket and an outbound allowlist (safe autonomous runs).
 
 ## Operations
 - Production: one VPS, Docker Compose, Caddy for HTTPS. Images tagged by git SHA on GHCR.
@@ -45,4 +45,5 @@ One line each: decision, then why. Change by discussion, then update here.
 ## Workflow
 - TDD via /tdd skill with a human checkpoint on test names; Stop hook requires tests + green checks.
 - Lean over complete: no speculative abstractions; /simplify for changes over ~100 lines.
-- Development happens in a devcontainer: same toolchain everywhere, safe AI autonomy.
+- Development happens in a dev container (`docker compose run --rm dev`): same toolchain
+  everywhere, any editor, safe AI autonomy. Tools are baked into its image: starts in seconds.
