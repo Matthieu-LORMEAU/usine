@@ -1,0 +1,25 @@
+---
+name: tdd
+description: Build a new behavior test-first from plain-language acceptance criteria. Use when the user gives acceptance criteria or asks for a new feature or behavior change.
+---
+
+# Test-driven development
+
+1. **Criteria.** Restate the user's acceptance criteria as a numbered list.
+   If one is ambiguous, ask (start the message with `QUESTION:`). Don't invent behavior.
+2. **Tests.** One test per criterion. Test behavior, not functions. Pick the lowest layer that proves it:
+   - business rule → `#[test]` in crates/domain (proptest for validated types)
+   - use case / persistence → `#[sqlx::test(migrator = "db::MIGRATOR")]` in crates/app
+   - HTTP contract (status, Problem Details, cookies) → `#[sqlx::test(migrator = "app::MIGRATOR")]`
+     in crates/api/tests/
+   - main user flow only → Playwright in /e2e
+   - UI behavior → `*.spec.ts`
+   Name tests as the behavior: `taken_email_is_rejected`.
+   Stub missing signatures with `todo!()` so tests compile (clippy forbids it, so none survive).
+3. **Red.** Run them. Each must fail because the behavior is missing, not for another reason.
+4. **Checkpoint.** STOP with a message starting `QUESTION:` that shows a table:
+   criterion → test name → layer. Wait for approval. (Skip only if the user said "no checkpoint".)
+5. **Green.** Write the minimum code to pass. Run only the touched crate/spec while iterating.
+6. **Finish.** For a change over ~100 lines, invoke the `simplify` skill. Then `just verify`, commit.
+
+Don't add tests beyond the criteria except for an edge case you found; then say which and why.

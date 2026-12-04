@@ -1,0 +1,4 @@
+# LF everywhere, also when cloned on Windows: shell scripts with CRLF break in Linux containers.
+* text=auto eol=lf
+*.png binary
+*.ico binary

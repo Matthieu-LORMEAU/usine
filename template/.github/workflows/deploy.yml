@@ -1,0 +1,66 @@
+# Every push to main builds images tagged with the commit SHA and deploys them.
+# Rollback: Actions → deploy → "Run workflow" with the SHA of a good earlier commit.
+# Setup (once): see deploy/RUNBOOK.md. To approve each deploy by hand, add required reviewers
+# to the "production" environment in the repository settings.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Commit SHA to deploy (its images must exist: any earlier main commit)"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  images:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: [backend, frontend, backup]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: name
+        run: echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.image == 'backup' && 'deploy/backup' || matrix.image }}
+          push: true
+          tags: ${{ steps.name.outputs.prefix }}/${{ matrix.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  deploy:
+    needs: images
+    if: ${{ !cancelled() && (needs.images.result == 'success' || needs.images.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Deploy over SSH
+        env:
+          TAG: ${{ inputs.tag || github.sha }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TARGET: ${{ vars.DEPLOY_TARGET }} # e.g. deploy@203.0.113.10
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          scp -i ~/.ssh/id -r deploy/compose.prod.yaml deploy/Caddyfile deploy/deploy.sh deploy/postgres-init "$TARGET:/opt/app/"
+          ssh -i ~/.ssh/id "$TARGET" "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY,,} bash /opt/app/deploy.sh $TAG"

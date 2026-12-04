@@ -1,0 +1,48 @@
+# L'Usine
+
+A software factory: the AI builds, the production line makes the code trustworthy, you focus
+on the product. One command creates a full-stack project (Rust/Axum/Postgres backend, Angular
+frontend) where tools, tests and CI catch the AI's mistakes. A new project starts with
+sign-in (Google + email/password), CI, deployment to one server with HTTPS, and tested backups.
+
+## Create a project
+
+You need git. To work on the project: Docker and VS Code with the Dev Containers extension.
+Replace `my-app` with your project's name (lowercase letters, digits, dashes).
+
+**macOS, Linux, WSL, Git Bash**
+```bash
+curl -fsSL https://raw.githubusercontent.com/Matthieu-LORMEAU/usine/main/new.sh | bash -s my-app
+```
+
+**Windows PowerShell**
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Matthieu-LORMEAU/usine/main/new.ps1))) my-app
+```
+
+While this repository is private, the commands above can't download the script. With the
+[GitHub CLI](https://cli.github.com/) signed in (`gh auth login`), use instead:
+
+```bash
+gh api repos/Matthieu-LORMEAU/usine/contents/new.sh -H "Accept: application/vnd.github.raw" | bash -s my-app
+```
+```powershell
+& ([scriptblock]::Create((gh api repos/Matthieu-LORMEAU/usine/contents/new.ps1 -H "Accept: application/vnd.github.raw" | Out-String))) my-app
+```
+
+You get a folder `my-app/` with its own git history (one commit) and only the project's files.
+Then open it in VS Code → "Reopen in Container", and read its README.
+
+## This repository
+
+| Path | What |
+|---|---|
+| `template/` | the project, copied as is; `__PROJECT_NAME__` is replaced by the name |
+| `new.sh`, `new.ps1` | the creation scripts |
+| `BLUEPRINT.md` | why the project is built this way, and what has been validated |
+| `REVIEW-PROMPT.md` | prompt for an independent review of the blueprint |
+| `.github/workflows/template.yml` | creates a project on every OS and runs all its checks, weekly too |
+
+Change the template like a normal project: edit `template/`, open a pull request, and the
+`template` workflow proves that new projects still work. To try changes locally:
+`BLUEPRINT_DIR=$PWD bash new.sh demo-app /tmp`.

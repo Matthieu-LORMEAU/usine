@@ -1,0 +1,27 @@
+# cargo deny check: known vulnerabilities, licenses, unknown sources. Runs in CI.
+
+[advisories]
+version = 2
+yanked = "deny"
+# Every ignore needs a reason and gets re-checked when the dependency updates.
+ignore = [
+    # rsa "Marvin" timing attack: needs private-key operations. openidconnect only verifies
+    # Google's signatures with public keys. Remove when openidconnect moves to rsa 0.10.
+    { id = "RUSTSEC-2023-0071", reason = "public-key verification only (openidconnect)" },
+]
+
+[licenses]
+version = 2
+allow = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Unicode-3.0", "Zlib", "CDLA-Permissive-2.0"]
+# Our own crates are never published (publish = false), so they need no license.
+private = { ignore = true }
+
+[bans]
+# Duplicate versions are normal in a big graph; reporting them is just noise.
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true  # our crates point at each other by path
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

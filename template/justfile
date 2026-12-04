@@ -1,0 +1,69 @@
+# Run `just` to list recipes. Runs inside the devcontainer (DATABASE_URL points at its Postgres).
+
+default:
+    @just --list
+
+# Apply new migrations to the dev database (SQLx checks queries against it while compiling)
+migrate:
+    cd backend && sqlx migrate run
+
+# Inner loop: type-check both sides (seconds)
+quick:
+    cd backend && cargo check --workspace --all-targets
+    cd frontend && npx tsc --noEmit -p tsconfig.app.json
+
+# Before finishing: the Stop hook runs the parts you touched (verify-backend, gen-api, verify-frontend)
+verify: verify-backend gen-api verify-frontend
+
+lint-backend: migrate
+    cd backend && cargo fmt --check
+    cd backend && cargo clippy --workspace --all-targets --locked -- -D warnings
+    cd backend && cargo sqlx prepare --workspace --check -- --all-targets
+    cd backend && cargo machete
+    squawk backend/migrations/*.sql
+
+verify-backend: lint-backend
+    cd backend && cargo nextest run --workspace --locked
+
+lint-frontend:
+    cd frontend && npx prettier --check .
+    cd frontend && npx ng lint
+    cd frontend && npx knip
+    cd frontend && npx ng build
+
+verify-frontend: lint-frontend
+    cd frontend && npx ng test --watch=false
+
+# Regenerate the typed Angular client from the backend OpenAPI spec
+gen-api:
+    cd backend && cargo run --quiet --locked -p api --bin openapi > ../openapi.json
+    cd frontend && npx ng-openapi-gen --input ../openapi.json --output src/app/api
+
+# CI: like verify, plus coverage, supply chain, and tests run once (coverage runs them)
+ci-backend: lint-backend
+    cd backend && cargo llvm-cov nextest --workspace --locked --ignore-filename-regex '(main\.rs|/bin/)' --fail-under-lines 80
+    cd backend && cargo deny check
+
+ci-frontend: lint-frontend
+    cd frontend && npx ng test --watch=false --coverage
+    cd frontend && npm audit --audit-level=high
+
+# Playwright main flows; starts the backend and `ng serve` itself (works in the devcontainer)
+e2e:
+    cd e2e && npx playwright test
+
+# Playwright against the production-like stack: nginx, CSP, migrations, healthchecks (CI, host)
+e2e-stack:
+    docker compose up -d --build --wait
+    cd e2e && BASE_URL=http://localhost:8080 npx playwright test || (cd .. && docker compose logs --tail 50 && exit 1)
+
+# Occasionally: find tests that pass but check nothing
+mutants:
+    cd backend && cargo mutants --workspace
+
+# Production-like stack on http://localhost:8080
+up:
+    docker compose up --build
+
+down:
+    docker compose down

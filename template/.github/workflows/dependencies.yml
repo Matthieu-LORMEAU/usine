@@ -1,0 +1,26 @@
+# A new or changed dependency is code nobody on the team wrote. The AI must ask before adding
+# one; this makes it impossible to merge one unseen: lockfile changes need the owner's label.
+name: dependencies
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  approved:
+    if: github.actor != 'dependabot[bot]' # Dependabot only updates already-approved dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - env:
+          BASE: ${{ github.base_ref }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'deps-approved') }}
+        run: |
+          changed=$(git diff --name-only "origin/$BASE...HEAD" -- '*Cargo.lock' '*package-lock.json')
+          if [ -n "$changed" ] && [ "$APPROVED" != "true" ]; then
+            echo "::error::Dependencies changed in: $changed. Review what was added, then add the 'deps-approved' label."
+            exit 1
+          fi

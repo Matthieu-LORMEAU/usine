@@ -1,0 +1,42 @@
+# Weekly: restore the newest backup into a throwaway database and check it. Fails (and GitHub
+# emails you) if there's no backup from the last 26 hours or it can't be restored.
+# An untested backup is not a backup.
+name: restore-drill
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    environment: backups
+    steps:
+      - name: Restore the latest backup
+        env:
+          BACKUP_TARGET: ${{ vars.BACKUP_TARGET }}
+          BACKUP_AGE_KEY: ${{ secrets.BACKUP_AGE_KEY }} # private key: only here, never on the server
+          RCLONE_CONFIG_OFFSITE_TYPE: s3
+          RCLONE_CONFIG_OFFSITE_PROVIDER: ${{ vars.S3_PROVIDER || 'Other' }}
+          RCLONE_CONFIG_OFFSITE_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+        run: |
+          docker run -d --name scratch -e POSTGRES_PASSWORD=x postgres:19-alpine
+          sleep 5
+          docker run --rm --network container:scratch -e PGPASSWORD=x \
+            -e BACKUP_TARGET -e BACKUP_AGE_KEY -e RCLONE_CONFIG_OFFSITE_TYPE -e RCLONE_CONFIG_OFFSITE_PROVIDER \
+            -e RCLONE_CONFIG_OFFSITE_ENDPOINT -e RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID -e RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY \
+            postgres:19-alpine sh -euc '
+              apk add -q --no-cache age rclone
+              latest=$(rclone lsf --files-only --max-age 26h "$BACKUP_TARGET" | sort | tail -n 1)
+              [ -n "$latest" ] || { echo "No backup from the last 26 hours"; exit 1; }
+              echo "$BACKUP_AGE_KEY" > /tmp/key
+              rclone cat "$BACKUP_TARGET/$latest" | age -d -i /tmp/key \
+                | pg_restore --no-owner --no-privileges --exit-on-error -h 127.0.0.1 -U postgres -d postgres
+              psql -h 127.0.0.1 -U postgres -d postgres -tAc "SELECT count(*) FROM _sqlx_migrations" \
+                | grep -qv "^0$" || { echo "Restored database has no migrations"; exit 1; }
+              echo "Restored $latest"'

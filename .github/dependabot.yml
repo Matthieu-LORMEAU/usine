@@ -1,0 +1,30 @@
+# Keeps the template's dependencies fresh; the template workflow must pass before merging.
+# Projects created from the template get their own copy (template/.github/dependabot.yml).
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /template/backend
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { rust-minor: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directories: [/template/frontend, /template/e2e]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { npm-minor: { update-types: [minor, patch] } }
+  - package-ecosystem: github-actions
+    directories: [/, /template]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: docker
+    directories: [/template/backend, /template/frontend, /template/deploy/backup]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore:
+      - { dependency-name: postgres, update-types: [version-update:semver-major] }
+  - package-ecosystem: docker-compose
+    directories: [/template, /template/deploy]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore:
+      - { dependency-name: postgres, update-types: [version-update:semver-major] }

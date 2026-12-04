@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(just *)",
+      "Bash(cargo check *)", "Bash(cargo nextest *)", "Bash(cargo test *)", "Bash(cargo clippy *)",
+      "Bash(cargo fmt *)", "Bash(cargo sqlx *)", "Bash(cargo run *)", "Bash(sqlx migrate *)",
+      "Bash(npx ng *)", "Bash(npx playwright test *)", "Bash(npx prettier *)", "Bash(npx tsc *)",
+      "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git show *)",
+      "Bash(git add *)", "Bash(git commit *)", "Bash(git switch *)", "Bash(git branch *)"
+    ],
+    "ask": [
+      "Bash(cargo add *)", "Bash(npm install *)", "Bash(npm i *)", "Bash(npm uninstall *)",
+      "Bash(git push *)", "Bash(git reset *)", "Bash(git rebase *)", "Bash(git restore *)",
+      "Bash(git checkout *)", "Bash(git clean *)", "Bash(git stash *)",
+      "Edit(/justfile)", "Write(/justfile)",
+      "Edit(/.claude/**)", "Write(/.claude/**)",
+      "Edit(/.github/**)", "Write(/.github/**)",
+      "Edit(/.devcontainer/**)", "Write(/.devcontainer/**)",
+      "Edit(/deploy/**)", "Write(/deploy/**)"
+    ],
+    "deny": [
+      "Edit(/frontend/src/app/api/**)", "Write(/frontend/src/app/api/**)",
+      "Edit(/backend/.sqlx/**)", "Write(/backend/.sqlx/**)",
+      "Read(/.env)", "Edit(/.env)", "Write(/.env)",
+      "Bash(git push --force*)", "Bash(git push -f*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\"" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-gate.sh\"", "timeout": 1800 }] }
+    ]
+  }
+}

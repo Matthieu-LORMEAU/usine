@@ -1,0 +1,6 @@
+# Generated or built: never formatted by hand
+src/app/api/
+dist/
+.angular/
+coverage/
+package-lock.json

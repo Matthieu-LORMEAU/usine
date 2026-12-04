@@ -1,0 +1,5 @@
+target/
+.env
+*.log
+# The rust image already has the pinned version; the file would make rustup download extras.
+rust-toolchain.toml

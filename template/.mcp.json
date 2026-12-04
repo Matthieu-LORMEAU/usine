@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "angular-cli": {
+      "command": "bash",
+      "args": ["-c", "cd frontend && exec npx --no-install ng mcp"]
+    }
+  }
+}

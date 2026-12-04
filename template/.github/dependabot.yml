@@ -1,0 +1,30 @@
+# Weekly update PRs; CI must pass before merging. cooldown: new releases wait 7 days first,
+# so a compromised release is usually caught and yanked before it reaches us.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /backend
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { rust-minor: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directories: [/frontend, /e2e]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { npm-minor: { update-types: [minor, patch] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: docker
+    directories: [/backend, /frontend, /deploy/backup]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore: # Postgres majors need a dump/restore: planned by hand (deploy/RUNBOOK.md)
+      - { dependency-name: postgres, update-types: [version-update:semver-major] }
+  - package-ecosystem: docker-compose
+    directories: [/, /deploy]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore: # Postgres majors need a dump/restore: planned by hand (deploy/RUNBOOK.md)
+      - { dependency-name: postgres, update-types: [version-update:semver-major] }

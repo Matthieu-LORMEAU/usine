@@ -1,0 +1,5 @@
+# squawk: flags migrations that would lock or break a busy production table.
+pg_version = "19.0"
+# sqlx runs each migration in one transaction (all or nothing), so "IF NOT EXISTS" adds nothing.
+assume_in_transaction = true
+excluded_rules = ["prefer-robust-stmts"]
