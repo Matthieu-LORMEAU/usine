@@ -7,8 +7,12 @@ pub mod notes; // example: notes
 
 use std::time::Duration;
 
+use sqlx::{
+    ConnectOptions,
+    migrate::Migrator,
+    postgres::{PgConnectOptions, PgPoolOptions},
+};
 pub use sqlx::{Error, PgPool};
-use sqlx::{migrate::Migrator, postgres::PgPoolOptions};
 
 pub type Transaction = sqlx::Transaction<'static, sqlx::Postgres>;
 
@@ -16,11 +20,15 @@ pub type Transaction = sqlx::Transaction<'static, sqlx::Postgres>;
 /// Tests use it with `#[sqlx::test(migrator = "db::MIGRATOR")]`.
 pub static MIGRATOR: Migrator = sqlx::migrate!("../../migrations");
 
+/// Queries slower than 200 ms are logged as warnings: a missing index or a query in a loop.
 pub async fn connect(url: &str) -> Result<PgPool, Error> {
+    let options = url
+        .parse::<PgConnectOptions>()?
+        .log_slow_statements(log::LevelFilter::Warn, Duration::from_millis(200));
     PgPoolOptions::new()
         .max_connections(10)
         .acquire_timeout(Duration::from_secs(5))
-        .connect(url)
+        .connect_with(options)
         .await
 }
 

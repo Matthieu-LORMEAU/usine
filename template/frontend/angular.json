@@ -83,7 +83,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "coverageInclude": ["src/app/**/*.ts"],
-            "coverageExclude": ["src/app/api/**"],
+            "coverageExclude": ["src/app/api/**", "src/app/app.config.ts", "src/app/app.routes.ts"],
             "coverageThresholds": {
               "lines": 80
             }

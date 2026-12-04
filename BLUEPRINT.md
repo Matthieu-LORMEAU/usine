@@ -93,7 +93,7 @@ checks that a project still passes every check after that.
 
 ```
 my-app/
-├── CLAUDE.md  justfile  compose.yaml  .squawk.toml  .mcp.json
+├── CLAUDE.md  justfile  compose.yaml  .squawk.toml
 ├── .claude/                   # settings.json (permissions + hooks), hooks/, skills/tdd/
 ├── .devcontainer/             # dev environment, tool-versions
 ├── .github/                   # check and dependencies workflows; dependabot
@@ -198,9 +198,6 @@ For unattended runs, say "no checkpoint".
 These shape how the AI works; they are not a sandbox. How you run the AI (permission mode,
 where) is your call.
 
-**Up-to-date docs** (`.mcp.json`): the project's own Angular CLI MCP server (pinned by the
-lockfile, no extra network service).
-
 ---
 
 ## 9. Local stack
@@ -216,6 +213,7 @@ migrate (one-shot) runs before the backend starts
 - Same origin for the API: no CORS. Only nginx publishes a port.
 - Every service has a healthcheck (the backend binary checks itself: `api healthcheck`).
 - Graceful shutdown on SIGTERM; JSON logs with request ids, never query strings or bodies.
+- Queries slower than 200 ms are logged as warnings (a missing index, a query in a loop).
 
 ---
 
@@ -268,7 +266,6 @@ doesn't re-debate them.
 | `README.md` | the project's own README (how to start, commands, what's included) |
 | `CLAUDE.md`, `backend/CLAUDE.md`, `frontend/CLAUDE.md` | AI rules, short and scoped |
 | `.claude/settings.json`, `hooks/`, `skills/tdd/` | permissions, format + Stop gate, TDD workflow |
-| `.mcp.json` | Angular CLI MCP server (project-local) |
 | `justfile` | migrate / quick / verify / gen-api / e2e / up / remove-example |
 | `backend/` | workspace, lints, skeleton (example, health, errors), tests, `Cargo.lock`, `.sqlx` |
 | `frontend/` | Angular app + lockfile, eslint, prettier, knip, proxy, error interceptor, nginx + security headers |
