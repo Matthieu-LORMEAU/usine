@@ -8,7 +8,13 @@ export default defineConfig({
   testDir: "./tests",
   forbidOnly: !!process.env["CI"],
   retries: process.env["CI"] ? 1 : 0,
-  use: { baseURL, trace: "retain-on-failure" },
+  use: {
+    baseURL,
+    trace: "retain-on-failure",
+    // http://frontend:8080 isn't a secure origin, so Chrome would ignore the headers that need one
+    // (COOP); production serves HTTPS, so test as a secure origin too.
+    launchOptions: { args: [`--unsafely-treat-insecure-origin-as-secure=${baseURL}`] },
+  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: process.env["BASE_URL"]
     ? undefined
