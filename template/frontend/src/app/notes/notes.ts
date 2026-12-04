@@ -1,5 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormField, form, maxLength, required, submit } from '@angular/forms/signals';
+import { MatButton } from '@angular/material/button';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { Api } from '../api/api';
 import { createNote } from '../api/fn/notes/create-note';
 import { listNotes } from '../api/fn/notes/list-notes';
@@ -9,7 +12,7 @@ const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-notes',
-  imports: [FormField],
+  imports: [FormField, MatButton, MatFormField, MatInput, MatLabel],
   templateUrl: './notes.html',
 })
 export class Notes {

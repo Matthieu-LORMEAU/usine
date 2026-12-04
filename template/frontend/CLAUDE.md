@@ -6,6 +6,8 @@ Follow the official Angular style guide and CLI defaults. Create files with `npx
 - Organize by feature area (src/app/<feature>/), not by type (no components/, services/ folders).
 - State: signals in services. No NgRx or other state library unless asked.
 - Forms: signal forms (`@angular/forms/signals`); disable submit while `submitting()`.
+- UI: Angular Material components (`mat-form-field`, `matButton`, autocomplete, table, dialog...)
+  before writing your own; colors and fonts from the theme (`var(--mat-sys-*)`).
 - HTTP: only through the generated client in src/app/api/ (never edit it; `just gen-api`),
   e.g. `inject(Api).invoke(listOrders, { limit: 20 })`.
 - Errors from the API are Problem Details. `problemInterceptor` (src/app/errors.ts) shows their

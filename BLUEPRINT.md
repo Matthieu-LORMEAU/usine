@@ -25,6 +25,7 @@ folder with the project's name (see README.md). Section 15 says what is validate
 | API contract | utoipa + utoipa-axum (generates OpenAPI) | 6 / 0.3 |
 | Database | PostgreSQL | 19 |
 | Frontend | Angular (strict, zoneless, Vitest) | 22 |
+| UI components | Angular Material + CDK (Material 3 theme, system font) | 22 |
 | Frontend runtime/build | Node.js | 26 LTS |
 | API client | ng-openapi-gen (typed functions from OpenAPI) | 1.1 |
 | E2E tests | Playwright + axe (accessibility) | 1.65 |

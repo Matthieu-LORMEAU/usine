@@ -1,0 +1,27 @@
+// Angular Material theme (Material 3): CSS variables used by the components and by our own
+// styles (`var(--mat-sys-*)`). https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      // The system font: no third-party font download (the Content-Security-Policy allows none).
+      typography: system-ui,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}

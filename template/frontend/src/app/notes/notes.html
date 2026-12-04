@@ -1,8 +1,10 @@
 <h2>Notes</h2>
 <form (submit)="$event.preventDefault(); add()">
-  <label for="note-title">New note</label>
-  <input id="note-title" [formField]="newNote.title" />
-  <button type="submit" [disabled]="newNote().submitting()">Add</button>
+  <mat-form-field>
+    <mat-label>New note</mat-label>
+    <input matInput [formField]="newNote.title" />
+  </mat-form-field>
+  <button matButton="filled" type="submit" [disabled]="newNote().submitting()">Add</button>
 </form>
 <ul>
   @for (note of notes(); track note.id) {
@@ -10,5 +12,5 @@
   }
 </ul>
 @if (hasMore()) {
-  <button type="button" (click)="loadMore()" [disabled]="loading()">Load more</button>
+  <button matButton type="button" (click)="loadMore()" [disabled]="loading()">Load more</button>
 }

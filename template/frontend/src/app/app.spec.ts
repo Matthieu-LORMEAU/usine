@@ -8,10 +8,10 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('shows a main heading', async () => {
+  it('shows the app name as the page heading', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('main h1')?.textContent?.trim()).toBeTruthy();
+    expect(compiled.querySelector('header h1')?.textContent?.trim()).toBeTruthy();
   });
 });
