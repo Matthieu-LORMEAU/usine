@@ -11,7 +11,8 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 - Work on a branch, never on main. Commit after each green step, small commits. Never push.
 
 ## Lean
-- Smallest change that solves the task. No unrequested features, options, abstractions or refactors.
+- Smallest idiomatic change that solves the task, with the standard tool for the job.
+  No unrequested features, options, abstractions or refactors.
 - Prefer std / framework built-ins. Never add a dependency without asking (CI blocks it unapproved).
 - No comments that restate code. Comment only a non-obvious *why*.
 - No checks the types already guarantee. Delete dead code, don't comment it out.
