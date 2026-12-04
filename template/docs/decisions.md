@@ -12,38 +12,25 @@ One line each: decision, then why. Change by discussion, then update here.
 - Traits only for external services (mail, payment): the only things we fake in tests.
 - Cross-domain processes live in app as use cases, no merged "XY" domains.
 - Angular follows the Angular way, it doesn't mirror backend crates.
-- API errors use RFC 9457 Problem Details: one typed error shape for the frontend.
+- API errors use RFC 9457 Problem Details: one typed error shape for the frontend; one Angular
+  interceptor shows them.
+- Lists page by "older than the last id" (UUIDv7 primary keys), at most 100 items: no OFFSET.
+- A small example feature (notes) shows every layer; `just remove-example` deletes it. <!-- example: notes -->
 
 ## Security
-- Sign-in: Google (OpenID Connect, code flow + PKCE, handled by the backend) and email/password
-  (argon2id). Server-side sessions in Postgres, HttpOnly Secure SameSite=Lax cookie, 30 days.
-- Tokens never reach the browser and only hashes of session tokens are stored.
-- A Google sign-in with a verified email takes over an unverified password account with the same
-  email (removes its password and sessions): prevents account pre-hijacking.
-- Email verification and password reset: next feature, needs a mail service (trait in app).
-- Deny by default: every route needs `AuthUser` unless declared public; a test checks all routes.
-- CSRF: double-submit cookie (Angular HttpClient's built-in XSRF support) + SameSite cookies.
-- Content-Security-Policy with `script-src 'self'`; inlined critical CSS is off for it.
-- Rate limits in nginx: 20 req/s per IP on the API, 10/min on login and register.
-- Database roles: migrations as app_owner, the API as app_rw (no DDL).
+- Content-Security-Policy with `script-src 'self'` in the local nginx; inlined critical CSS is off for it.
 - Dependencies: the AI asks; CI blocks lockfile changes without the `deps-approved` label;
   Dependabot updates wait 7 days after release.
-- The dev container has no Docker socket and an outbound allowlist (safe autonomous runs).
+- Migrations: squawk blocks locking operations; they add before they remove.
 
-## Operations
-- Production: one VPS, Docker Compose, Caddy for HTTPS. Images tagged by git SHA on GHCR.
-- Deploy on merge to main; automatic return to the previous version if healthchecks fail;
-  manual rollback by redeploying an earlier SHA.
-- Migrations run as a separate one-shot step before the new backend starts; they must stay
-  compatible with the previous release (expand, then contract in a later release).
-- Backups: encrypted pg_dump every 6 h to off-site S3 storage (max 6 h of data loss), 30 days
-  kept, heartbeat alert; restored automatically every week to prove they work.
-  Point-in-time recovery (WAL archiving) when the data becomes too valuable for 6 h.
-- Observability: JSON logs with request ids (never query strings or personal data), /api/health
-  for uptime checks. Error tracking (e.g. Sentry): to add before real users.
+## Running it
+- Locally, Docker Compose runs the same images as a server would (nginx + backend + Postgres);
+  Playwright tests run against it in CI.
+- JSON logs with request ids (never query strings or personal data), /api/health for checks.
 
 ## Workflow
 - TDD via /tdd skill with a human checkpoint on test names; Stop hook requires tests + green checks.
 - Lean over complete: no speculative abstractions; /simplify for changes over ~100 lines.
 - Development happens in a dev container (`docker compose run --rm dev`): same toolchain
-  everywhere, any editor, safe AI autonomy. Tools are baked into its image: starts in seconds.
+  everywhere, any editor. Tools are baked into its image (versions in .devcontainer/tool-versions,
+  shared with CI): starts in seconds. It is not a security boundary.

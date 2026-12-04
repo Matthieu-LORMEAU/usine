@@ -1,0 +1,9 @@
+# Command-line tools of the checks, one per line: the dev container and CI both install these
+# exact versions, so a check never passes in one and fails in the other. Update them together.
+just@1.59.0
+cargo-nextest@0.9.152
+cargo-llvm-cov@0.9.3
+cargo-deny@0.22.3
+cargo-machete@0.10.1
+sqlx-cli@0.9.1
+squawk-cli@2.74.0

@@ -19,13 +19,13 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
   - package-ecosystem: docker
-    directories: [/template/backend, /template/frontend, /template/deploy/backup, /template/.devcontainer]
+    directories: [/template/backend, /template/frontend, /template/.devcontainer]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     ignore:
       - { dependency-name: postgres, update-types: [version-update:semver-major] }
   - package-ecosystem: docker-compose
-    directories: [/template, /template/deploy]
+    directory: /template
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     ignore:

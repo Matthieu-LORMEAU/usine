@@ -1,62 +1,36 @@
-//! HTTP layer: routes, OpenAPI, cookies. Handlers are thin: parse → app → respond.
+//! HTTP layer: routes, OpenAPI. Handlers are thin: parse → app → respond.
 
-pub mod auth;
-mod csrf;
 mod error;
-pub mod google;
 mod health;
+mod notes; // example: notes
 
 use std::time::Duration;
 
-use axum::{Router, http::StatusCode, middleware};
+use axum::{Router, http::StatusCode};
 use tower_http::{
     request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer},
     timeout::TimeoutLayer,
     trace::{DefaultOnResponse, TraceLayer},
 };
 use tracing::Level;
-use utoipa::{
-    Modify, OpenApi,
-    openapi::security::{ApiKey, ApiKeyValue, SecurityScheme},
-};
+use utoipa::OpenApi;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
-pub use error::{ApiError, Problem};
+pub use error::{ApiError, ApiJson, ApiPath, ApiQuery, Problem};
 
 #[derive(Clone)]
 pub struct AppState {
     pub pool: app::PgPool,
-    pub google: Option<google::GoogleConfig>,
 }
 
-/// Every operation requires the session cookie unless its `#[utoipa::path]` says `security(())`.
 #[derive(OpenApi)]
-#[openapi(security(("session" = [])), modifiers(&SessionCookie))]
 struct ApiDoc;
-
-struct SessionCookie;
-
-impl Modify for SessionCookie {
-    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
-        openapi
-            .components
-            .get_or_insert_default()
-            .add_security_scheme(
-                "session",
-                SecurityScheme::ApiKey(ApiKey::Cookie(ApiKeyValue::new(auth::SESSION_COOKIE))),
-            );
-    }
-}
 
 fn routes() -> OpenApiRouter<AppState> {
     let api = OpenApiRouter::new()
-        .routes(routes!(health::health))
-        .routes(routes!(auth::register))
-        .routes(routes!(auth::login))
-        .routes(routes!(auth::logout))
-        .routes(routes!(auth::me))
-        .routes(routes!(google::start))
-        .routes(routes!(google::callback));
+        .routes(routes!(notes::create_note, notes::list_notes)) // example: notes
+        .routes(routes!(notes::get_note)) // example: notes
+        .routes(routes!(health::health));
     OpenApiRouter::with_openapi(ApiDoc::openapi()).nest("/api", api)
 }
 
@@ -67,11 +41,10 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
 pub fn router(state: AppState) -> Router {
     let (router, _) = routes().split_for_parts();
     router
-        .layer(middleware::from_fn(csrf::guard))
         .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, Duration::from_secs(30)))
         .layer(PropagateRequestIdLayer::x_request_id())
         .layer(
-            // Logs method, path (never the query: it can hold OAuth codes) and request id.
+            // Logs method, path (never the query: it can hold personal data) and request id.
             TraceLayer::new_for_http()
                 .make_span_with(|req: &axum::extract::Request| {
                     let id = req

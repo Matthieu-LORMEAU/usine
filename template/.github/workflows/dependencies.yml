@@ -1,5 +1,7 @@
 # A new or changed dependency is code nobody on the team wrote. The AI must ask before adding
 # one; this makes it impossible to merge one unseen: lockfile changes need the owner's label.
+# The label approves what was there when it was added: a later push that changes a lockfile
+# again removes it, so each change is looked at.
 name: dependencies
 on:
   pull_request:
@@ -7,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write # to remove the label
 
 jobs:
   approved:
@@ -17,10 +20,23 @@ jobs:
         with: { fetch-depth: 0 }
       - env:
           BASE: ${{ github.base_ref }}
+          ACTION: ${{ github.event.action }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          PR: ${{ github.event.pull_request.number }}
           APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'deps-approved') }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          changed=$(git diff --name-only "origin/$BASE...HEAD" -- '*Cargo.lock' '*package-lock.json')
-          if [ -n "$changed" ] && [ "$APPROVED" != "true" ]; then
+          lockfiles=('*Cargo.lock' '*package-lock.json')
+          changed=$(git diff --name-only "origin/$BASE...HEAD" -- "${lockfiles[@]}")
+          [ -n "$changed" ] || exit 0
+          if [ "$ACTION" = synchronize ] && [ "$APPROVED" = true ] \
+            && ! git diff --quiet "$BEFORE" "$AFTER" -- "${lockfiles[@]}" 2>/dev/null; then
+            gh pr edit "$PR" --remove-label deps-approved
+            echo "::error::This push changed dependencies again, so the approval was removed. Review, then add 'deps-approved' again."
+            exit 1
+          fi
+          if [ "$APPROVED" != true ]; then
             echo "::error::Dependencies changed in: $changed. Review what was added, then add the 'deps-approved' label."
             exit 1
           fi

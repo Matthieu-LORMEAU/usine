@@ -4,11 +4,7 @@
 version = 2
 yanked = "deny"
 # Every ignore needs a reason and gets re-checked when the dependency updates.
-ignore = [
-    # rsa "Marvin" timing attack: needs private-key operations. openidconnect only verifies
-    # Google's signatures with public keys. Remove when openidconnect moves to rsa 0.10.
-    { id = "RUSTSEC-2023-0071", reason = "public-key verification only (openidconnect)" },
-]
+ignore = []
 
 [licenses]
 version = 2

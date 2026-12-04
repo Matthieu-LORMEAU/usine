@@ -2,8 +2,8 @@
 
 A software factory: the AI builds, the production line makes the code trustworthy, you focus
 on the product. One command creates a full-stack project (Rust/Axum/Postgres backend, Angular
-frontend) where tools, tests and CI catch the AI's mistakes. A new project starts with
-sign-in (Google + email/password), CI, deployment to one server with HTTPS, and tested backups.
+frontend) where tools, tests and CI catch the AI's mistakes. A new project starts with a small
+example feature through every layer, CI, and a production-like stack that runs on your computer.
 
 ## Create a project
 
@@ -40,7 +40,7 @@ Then `cd my-app`, `docker compose run --rm dev` (a shell with every tool and a d
 |---|---|
 | `template/` | the project, copied as is; `__PROJECT_NAME__` is replaced by the name |
 | `new.sh`, `new.ps1` | the creation scripts |
-| `BLUEPRINT.md` | why the project is built this way, and what has been validated |
+| `BLUEPRINT.md` | why the project is built this way, and what is validated |
 | `REVIEW-PROMPT.md` | prompt for an independent review of the blueprint |
 | `.github/workflows/template.yml` | creates a project on every OS and runs all its checks, weekly too |
 

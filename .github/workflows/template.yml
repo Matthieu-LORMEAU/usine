@@ -82,19 +82,27 @@ jobs:
             just prepare
             just gen-api
             test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
-            if curl -sS -m 5 -o /dev/null https://example.com; then echo "firewall open"; exit 1; fi
+            just e2e
             claude --version'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26 }
       - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with: { tool: just }
-      - name: Production-like stack + Playwright, backup image, workflows
+      - name: Production-like stack + Playwright, workflows
         working-directory: ${{ runner.temp }}/demo-app
         run: |
           (cd e2e && npm ci && npx playwright install --with-deps chromium)
           just e2e-stack
-          docker build deploy/backup
-          # every variable of .env.example set to a dummy value
-          for var in $(grep -oE '^[A-Z0-9_]+' .env.example) IMAGE_PREFIX TAG; do export "$var=x"; done
-          docker compose -f deploy/compose.prod.yaml config --quiet
+          docker compose down
           docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
+      # Last: it changes the project. Without the example, every check must still pass.
+      - name: Remove the example, then all checks again
+        working-directory: ${{ runner.temp }}/demo-app
+        run: |
+          docker compose run --rm dev bash -c '
+            set -e
+            just remove-example
+            if git grep -n -i -e "example: notes" -e "notes" -- ":!*.lock" ":!*package-lock.json"; then
+              echo "example left behind"; exit 1
+            fi
+            just verify'

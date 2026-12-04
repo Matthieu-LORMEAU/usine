@@ -56,7 +56,7 @@ Next:
   cd $name
   docker compose run --rm dev     # shell with every tool (first time ~10 min, then seconds)
   claude                          # inside it: describe the feature you want
-Edit the files with any editor. Before going to production: deploy/RUNBOOK.md
+Edit the files with any editor. The README lists the commands.
 EOF
 }
 

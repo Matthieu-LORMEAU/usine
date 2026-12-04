@@ -14,8 +14,10 @@ command -v jq >/dev/null || { echo '{"systemMessage":"Stop gate: jq is missing, 
 command -v just >/dev/null || tell_human "'just' is missing, checks were NOT run. Run Claude inside the dev container: docker compose run --rm dev"
 cd "${CLAUDE_PROJECT_DIR:-.}" && git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
-# Waiting for the human (a question, the TDD checkpoint): nothing to verify yet.
-jq -r '.last_assistant_message // ""' <<<"$input" | grep -q 'QUESTION:' && exit 0
+# Waiting for the human (a question, the TDD checkpoint): nothing to verify yet. Only a message
+# that starts with QUESTION: counts, so the word elsewhere in a reply doesn't skip the checks.
+first_line=$(jq -r '.last_assistant_message // ""' <<<"$input" | grep -v '^[[:space:]]*$' | head -n 1 || true)
+grep -qE '^[[:space:]*#>]*QUESTION:' <<<"$first_line" && exit 0
 
 state=.claude/.state
 mkdir -p "$state"

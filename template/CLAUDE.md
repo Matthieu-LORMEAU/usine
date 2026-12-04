@@ -17,14 +17,16 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 - No checks the types already guarantee. Delete dead code, don't comment it out.
 - Replies: what changed + check status. No essays.
 
-## Safety (production rules)
-- Every API route requires a signed-in user (`AuthUser`) unless the task says it's public;
-  public routes declare `security(())`. A test fails for any route that doesn't follow this.
+## Safety
 - Never log or return secrets, passwords, tokens, cookies or personal data (emails, names):
   log ids. Error details shown to users must not leak internals.
-- Migrations must work with the previous release's code (deploys and rollbacks run old code on
-  the new schema): add columns nullable or with a default; rename/drop only in a later release.
-- Lists are paginated (`limit` ≤ 100). Every query filtering a big table has an index.
+- Migrations add before they remove: new columns nullable or with a default; rename or drop
+  only once no code uses the old one. Running code then keeps working on the new schema.
+- Lists are paginated (`domain::page::Limit`, ≤ 100). Every query filtering a big table has an index.
+
+## Example <!-- example: notes -->
+- `notes` is a small example feature through every layer and its tests: copy its patterns. <!-- example: notes -->
+- `just remove-example` deletes it when the project no longer needs it. <!-- example: notes -->
 
 ## Never
 - Edit generated code: frontend/src/app/api/, backend/.sqlx/ (regenerate instead).

@@ -15,7 +15,6 @@ if [ "$(id -u)" = 0 ]; then
   # Named volumes are created root-owned.
   chown vscode:vscode /home/vscode/build frontend/node_modules e2e/node_modules \
     /home/vscode/.claude "$CARGO_HOME/registry"
-  bash .devcontainer/init-firewall.sh
   exec setpriv --reuid=vscode --regid=vscode --init-groups env HOME=/home/vscode USER=vscode \
     bash "$0" "$@"
 fi
@@ -33,6 +32,14 @@ for dir in frontend e2e; do
 done
 
 just migrate >/dev/null
+
+# Commits need an identity, and this container doesn't see the one on your computer.
+# Asked once, kept in the project's .git/config.
+if [ -t 0 ] && ! git config user.email >/dev/null; then
+  echo "Git needs your name and email for commits (saved in this project only)."
+  read -rp "Name: " git_name && git config user.name "$git_name"
+  read -rp "Email: " git_email && git config user.email "$git_email"
+fi
 
 if [ "${1:-}" = bash ] && [ -t 0 ]; then
   cat <<'EOF'

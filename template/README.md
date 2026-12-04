@@ -12,19 +12,19 @@ docker compose run --rm dev   # a shell with every tool and a database (first ti
 claude                        # inside it: describe the feature you want
 ```
 
-- The AI works inside this container: it can't touch the rest of your machine, and it can only
-  reach an allowlist of sites (package registries, GitHub, Anthropic, docs).
+- The first start asks for your name and email for git commits (kept in this project).
 - `docker compose up --build` (on your machine) runs the production-like app on
-  http://localhost:8080.
+  http://localhost:8080: nginx, the backend and Postgres, as Docker images.
 - Editors that support dev containers (VS Code, JetBrains, ...) can open the same container
   ("Reopen in Container").
 
 ## Working with the AI
 
-- Describe what you want as a few acceptance criteria ("a signed-in user can …"). The AI uses
-  the `/tdd` skill: it writes the tests first and shows you a table of test names to approve.
+- Describe what you want as a few acceptance criteria ("a user can …"). The AI uses the `/tdd`
+  skill: it writes the tests first and shows you a table of test names to approve.
 - It works on a branch and can't finish until the tests and checks for what it changed pass.
-- You review the pull request's checks and behavior; CI is the gate to `main`.
+- You review the pull request's checks and behavior; CI is the gate to `main` (make the `check`
+  jobs required in the repository's branch protection).
 - Rules for the AI: `CLAUDE.md`, `backend/CLAUDE.md`, `frontend/CLAUDE.md`.
   Settled decisions: `docs/decisions.md`.
 
@@ -38,18 +38,14 @@ claude                        # inside it: describe the feature you want
 | `just gen-api` | regenerate the typed Angular client from the backend's OpenAPI |
 | `just e2e` | Playwright main flows (inside the container) |
 | `just up` / `just down` | production-like stack (on your computer) |
+| `just remove-example` | delete the notes example <!-- example: notes --> |
 
 ## What's included
 
-- Sign-in with Google and with email/password, sessions, CSRF protection, rate limits.
-- Health check, logs with request ids, security headers, accessibility checks.
+- A layered Rust workspace (domain, db, app, api) where the compiler enforces the layers, SQL
+  checked against the real schema at compile time, and an OpenAPI spec the Angular client is
+  generated from.
+- One error format (Problem Details) from the backend to the screen, logs with request ids,
+  security headers, accessibility checks.
 - CI: lints, tests, coverage, dependency and migration checks, end-to-end tests.
-- Production on one server with HTTPS, automatic deploy and rollback, encrypted off-site
-  backups tested weekly: see [deploy/RUNBOOK.md](deploy/RUNBOOK.md).
-
-## Sign in with Google (optional)
-
-Create an OAuth client (type "Web") in the Google Cloud console with the redirect URI
-`https://<your-domain>/api/auth/google/callback`, then set `GOOGLE_CLIENT_ID` and
-`GOOGLE_CLIENT_SECRET` in the server's `.env`. Without them, the Google button's endpoint
-answers 404 and email/password still works.
+- A small notes feature through every layer, with its tests, for the AI to copy. <!-- example: notes -->

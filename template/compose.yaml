@@ -1,7 +1,6 @@
 # Development: `docker compose run --rm dev` opens a shell with every tool and a database.
 # Production-like stack (`just up`, CI's end-to-end tests): http://localhost:8080
-# Production itself: deploy/compose.prod.yaml.
-# Dev-only passwords below; production ones live in the server's .env.
+# Local only: the passwords below are dev defaults.
 
 services:
   # Started only by `docker compose run dev` (or a dev-container editor), not by `up`.
@@ -16,8 +15,6 @@ services:
       DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/app
       CLAUDE_CONFIG_DIR: /home/vscode/.claude
       CARGO_TARGET_DIR: /home/vscode/build/target # outside the project; `cargo clean` deletes it
-    cap_add: [NET_ADMIN, NET_RAW] # for the egress firewall
-    # No Docker socket: it would give the AI root on your machine.
     volumes:
       - .:/workspace
       # Linux build output stays in volumes: fast, and separate from anything on your machine.
@@ -35,24 +32,21 @@ services:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}
       POSTGRES_DB: app
-      APP_OWNER_PASSWORD: ${APP_OWNER_PASSWORD:-dev}
-      APP_RW_PASSWORD: ${APP_RW_PASSWORD:-dev}
     volumes:
       - pgdata:/var/lib/postgresql   # Postgres 18+ image layout
-      - ./deploy/postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
       interval: 5s
       retries: 10
     # no ports: only reachable inside the Docker network
 
-  # One-shot: applies migrations as the schema owner, then exits.
+  # One-shot: applies migrations, then exits.
   migrate:
     image: app-backend:local
     build: ./backend
     command: ["migrate"]
     environment:
-      DATABASE_URL: postgres://app_owner:${APP_OWNER_PASSWORD:-dev}@db:5432/app
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/app
     depends_on:
       db:
         condition: service_healthy
@@ -61,7 +55,7 @@ services:
     image: app-backend:local
     build: ./backend
     environment:
-      DATABASE_URL: postgres://app_rw:${APP_RW_PASSWORD:-dev}@db:5432/app
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/app
       LOG_FORMAT: json
       RUST_LOG: info
     depends_on:

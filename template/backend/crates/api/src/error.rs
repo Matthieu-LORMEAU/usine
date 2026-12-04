@@ -1,6 +1,6 @@
 use axum::{
     Json,
-    extract::rejection::JsonRejection,
+    extract::rejection::{JsonRejection, PathRejection, QueryRejection},
     http::{StatusCode, header},
     response::{IntoResponse, Response},
 };
@@ -69,21 +69,21 @@ impl From<JsonRejection> for ApiError {
     }
 }
 
-impl From<app::Internal> for ApiError {
-    fn from(e: app::Internal) -> Self {
-        Self::internal(e)
+impl From<QueryRejection> for ApiError {
+    fn from(rejection: QueryRejection) -> Self {
+        Self::new(rejection.status(), rejection.body_text())
     }
 }
 
-impl From<app::auth::AuthError> for ApiError {
-    fn from(e: app::auth::AuthError) -> Self {
-        use app::auth::AuthError;
-        match e {
-            AuthError::EmailTaken => Self::new(StatusCode::CONFLICT, e.to_string()),
-            AuthError::WrongCredentials => Self::new(StatusCode::UNAUTHORIZED, e.to_string()),
-            AuthError::UnverifiedGoogleEmail => Self::new(StatusCode::FORBIDDEN, e.to_string()),
-            AuthError::Internal(e) => Self::internal(e),
-        }
+impl From<PathRejection> for ApiError {
+    fn from(rejection: PathRejection) -> Self {
+        Self::new(rejection.status(), rejection.body_text())
+    }
+}
+
+impl From<app::Internal> for ApiError {
+    fn from(e: app::Internal) -> Self {
+        Self::internal(e)
     }
 }
 
@@ -91,3 +91,13 @@ impl From<app::auth::AuthError> for ApiError {
 #[derive(axum::extract::FromRequest)]
 #[from_request(via(axum::Json), rejection(ApiError))]
 pub struct ApiJson<T>(pub T);
+
+/// `Query` whose rejections are Problem Details too. Use it instead of `axum::extract::Query`.
+#[derive(axum::extract::FromRequestParts)]
+#[from_request(via(axum::extract::Query), rejection(ApiError))]
+pub struct ApiQuery<T>(pub T);
+
+/// `Path` whose rejections are Problem Details too. Use it instead of `axum::extract::Path`.
+#[derive(axum::extract::FromRequestParts)]
+#[from_request(via(axum::extract::Path), rejection(ApiError))]
+pub struct ApiPath<T>(pub T);

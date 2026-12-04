@@ -18,11 +18,11 @@ verify: verify-backend gen-api verify-frontend
 lint-backend: migrate
     cd backend && cargo fmt --check
     cd backend && cargo clippy --workspace --all-targets --locked -- -D warnings
-    # Every query has an entry in the committed .sqlx cache (CI also regenerates it: `just prepare`).
-    # Separate build folder: switching SQLX_OFFLINE must not invalidate the main build.
-    cd backend && SQLX_OFFLINE=true CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}/offline" cargo check --workspace --all-targets --locked --quiet
+    # Keeps backend/.sqlx in step with the queries (the Docker build compiles without a database);
+    # commit it with the change. CI fails if the committed cache is stale.
+    cd backend && cargo sqlx prepare --workspace -- --all-targets
     cd backend && cargo machete
-    squawk backend/migrations/*.sql
+    find backend/migrations -name '*.sql' -exec squawk {} +
 
 verify-backend: lint-backend
     cd backend && cargo nextest run --workspace --locked
@@ -36,7 +36,7 @@ lint-frontend:
 verify-frontend: lint-frontend
     cd frontend && npx ng test --watch=false
 
-# Regenerate backend/.sqlx after changing a query or the schema (slow: rebuilds the backend)
+# Regenerate backend/.sqlx after changing a query or the schema (verify does it too)
 prepare:
     cd backend && cargo sqlx prepare --workspace -- --all-targets
 
@@ -63,13 +63,25 @@ e2e-stack:
     docker compose up -d --build --wait
     cd e2e && BASE_URL=http://localhost:8080 npx playwright test || (cd .. && docker compose logs --tail 50 && exit 1)
 
-# Occasionally: find tests that pass but check nothing
-mutants:
-    cd backend && cargo mutants --workspace
-
 # Production-like stack on http://localhost:8080
 up:
     docker compose up --build
 
 down:
     docker compose down
+
+# Delete the notes example (backend, frontend, e2e, its doc lines), reset the dev database, regenerate
+remove-example:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    rm -rf backend/crates/*/src/notes.rs backend/crates/api/tests/notes.rs \
+      backend/migrations/*_notes.sql frontend/src/app/notes e2e/tests/notes.spec.ts
+    touch backend/migrations/.gitkeep
+    { git grep -l 'example: notes' -- ':!justfile' || true; } | xargs -r sed -i '/example: notes/d'
+    (cd backend && cargo fmt)
+    (cd frontend && npx prettier --log-level warn --write src/app/app.routes.ts)
+    (cd backend && sqlx database reset -y -f >/dev/null)
+    just prepare gen-api
+    sed -i '/^# Delete the notes example/,$d' justfile
+    sed -i '${/^$/d}' justfile
+    echo "Example removed. Check everything with: just verify"

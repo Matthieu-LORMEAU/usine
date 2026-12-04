@@ -1,5 +1,5 @@
-//! `api` serves HTTP; `api migrate` applies migrations (run once per deploy, as the schema
-//! owner); `api healthcheck` is the Docker healthcheck (the image has no shell or curl).
+//! `api` serves HTTP; `api migrate` applies migrations (the one-shot `migrate` service in
+//! compose.yaml); `api healthcheck` is the Docker healthcheck (the image has no shell or curl).
 
 use std::{
     env,
@@ -9,7 +9,7 @@ use std::{
     time::Duration,
 };
 
-use api::{AppState, google::GoogleConfig};
+use api::AppState;
 use tracing_subscriber::EnvFilter;
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
@@ -51,20 +51,13 @@ fn required(name: &str) -> Result<String, BoxError> {
 
 async fn serve() -> Result<(), BoxError> {
     let pool = app::connect(&required("DATABASE_URL")?).await?;
-    let google = GoogleConfig::from_env()?;
-    if google.is_none() {
-        tracing::info!(
-            "Google sign-in is off (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_URL not set)"
-        );
-    }
-    tokio::spawn(delete_expired_sessions(pool.clone()));
 
     let addr: SocketAddr = env::var("BIND_ADDR")
         .unwrap_or_else(|_| "0.0.0.0:8080".into())
         .parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
     tracing::info!(%addr, "listening");
-    axum::serve(listener, api::router(AppState { pool, google }))
+    axum::serve(listener, api::router(AppState { pool }))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
     Ok(())
@@ -88,17 +81,6 @@ fn healthcheck() -> Result<(), BoxError> {
         Ok(())
     } else {
         Err("unhealthy".into())
-    }
-}
-
-async fn delete_expired_sessions(pool: app::PgPool) {
-    let mut every_hour = tokio::time::interval(Duration::from_secs(3600));
-    loop {
-        every_hour.tick().await;
-        match app::auth::delete_expired_sessions(&pool).await {
-            Ok(deleted) => tracing::debug!(deleted, "expired sessions deleted"),
-            Err(error) => tracing::warn!(%error, "deleting expired sessions failed"),
-        }
     }
 }
 

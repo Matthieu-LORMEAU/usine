@@ -15,8 +15,7 @@
       "Edit(/justfile)", "Write(/justfile)",
       "Edit(/.claude/**)", "Write(/.claude/**)",
       "Edit(/.github/**)", "Write(/.github/**)",
-      "Edit(/.devcontainer/**)", "Write(/.devcontainer/**)",
-      "Edit(/deploy/**)", "Write(/deploy/**)"
+      "Edit(/.devcontainer/**)", "Write(/.devcontainer/**)"
     ],
     "deny": [
       "Edit(/frontend/src/app/api/**)", "Write(/frontend/src/app/api/**)",

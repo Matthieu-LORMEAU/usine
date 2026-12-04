@@ -13,18 +13,12 @@ publish = false
 domain = { path = "crates/domain" }
 db = { path = "crates/db" }
 app = { path = "crates/app" }
-argon2 = "0.6"
 axum = { version = "0.8", features = ["macros"] }
-axum-extra = { version = "0.12", features = ["cookie"] }
-openidconnect = "4.1"
 proptest = "1"
-rand = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sha2 = "0.11"
 sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls", "macros", "migrate", "uuid"] }
 thiserror = "2"
-time = "0.3"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["trace", "timeout", "request-id", "util"] }
@@ -32,7 +26,7 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 utoipa = { version = "6", features = ["uuid"] }
 utoipa-axum = "0.3"
-uuid = { version = "1", features = ["serde", "v4"] }
+uuid = { version = "1", features = ["serde"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -49,11 +43,6 @@ as_conversions = "deny"
 allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
 
-# Password hashing is deliberately slow; unoptimized it makes tests crawl.
 # Line numbers in backtraces, no full debug info: build folder several times smaller, faster builds.
 [profile.dev]
 debug = "line-tables-only"
-[profile.dev.package.argon2]
-opt-level = 3
-[profile.dev.package.blake2]
-opt-level = 3

@@ -14,7 +14,7 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: "cargo run -p api",
+          command: "cargo run -p api --bin api",
           cwd: "../backend",
           url: "http://localhost:8080/api/health",
           timeout: 300_000,

@@ -2,9 +2,8 @@
 //! Every function takes any executor: `&PgPool` for one statement, `&mut *tx` to take part in
 //! a transaction that `app` opens with `pool.begin()`.
 
-pub mod auth;
 pub mod health;
-pub mod users;
+pub mod notes; // example: notes
 
 use std::time::Duration;
 

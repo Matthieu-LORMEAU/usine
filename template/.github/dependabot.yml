@@ -19,14 +19,14 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
   - package-ecosystem: docker
-    directories: [/backend, /frontend, /deploy/backup, /.devcontainer]
+    directories: [/backend, /frontend, /.devcontainer]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
-    ignore: # Postgres majors need a dump/restore: planned by hand (deploy/RUNBOOK.md)
+    ignore: # Postgres majors need a dump/restore of existing data: upgrade by hand
       - { dependency-name: postgres, update-types: [version-update:semver-major] }
   - package-ecosystem: docker-compose
-    directories: [/, /deploy]
+    directory: /
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
-    ignore: # Postgres majors need a dump/restore: planned by hand (deploy/RUNBOOK.md)
+    ignore: # Postgres majors need a dump/restore of existing data: upgrade by hand
       - { dependency-name: postgres, update-types: [version-update:semver-major] }
