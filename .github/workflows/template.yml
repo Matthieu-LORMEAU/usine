@@ -73,12 +73,13 @@ jobs:
         run: |
           git config --global user.name ci && git config --global user.email ci@example.com
           bash new.sh demo-app "$RUNNER_TEMP"
-      # Image layers cached between runs; later `docker compose` builds reuse this builder.
+      # Image layers cached between runs, loaded so later `docker compose` builds reuse them.
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
         with:
           source: ${{ runner.temp }}/demo-app
           targets: dev,backend,frontend
+          load: true
           set: |
             dev.cache-from=type=gha,scope=dev
             dev.cache-to=type=gha,scope=dev,mode=max,ignore-error=true
