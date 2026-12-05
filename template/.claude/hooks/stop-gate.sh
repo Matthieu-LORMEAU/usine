@@ -86,6 +86,8 @@ else
 fi
 grep -q '^backend/Cargo.lock$' <<<"$files" && run audit-backend
 grep -q '^frontend/package-lock.json$' <<<"$files" && run audit-frontend
+# Any code change can break a main flow the unit tests don't see (a new label, a moved route).
+run e2e
 
 fingerprint > "$state/green"
 git rev-parse --verify --quiet HEAD > "$state/green-commit" || true

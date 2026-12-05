@@ -7,8 +7,11 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 - New behavior = `/tdd` skill: acceptance criteria → tests → user approves test names → implement.
 - While iterating: `just quick` and tests of the crate/feature you touch.
 - When you stop to wait for the user (a question, the TDD checkpoint), start the message with
-  `QUESTION:`. Any other stop runs the Stop hook: tests + checks of what you changed must pass.
-- Work on a branch (`git switch -c <name>`), never on main. Commit after each green step, small commits. Never push.
+  `QUESTION:`. Any other stop runs the Stop hook: tests + checks of what you changed and the
+  Playwright main flows must pass.
+- The shell starts at the project root: run git there, without `cd` or `git -C` (both ask).
+- Work on a branch (`git switch -c <name>`), never on main. Commit after each green step, small
+  commits. Never push.
 
 ## Lean
 - Smallest idiomatic change that solves the task, with the standard tool for the job.

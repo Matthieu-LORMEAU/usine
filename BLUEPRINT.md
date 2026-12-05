@@ -138,7 +138,7 @@ Rust DTOs + routes (utoipa)  ──▶  openapi.json  ──▶  ng-openapi-gen 
 **Hooks** (`.claude/settings.json`, run with `bash`, need `jq`):
 - **PostToolUse**: formats each edited file (rustfmt with the pinned toolchain, prettier).
 - **Stop**: the AI can't finish until (1) changed source comes with a changed test and
-  (2) the checks for the areas it touched pass. Details:
+  (2) the checks for the areas it touched and the Playwright main flows pass. Details:
   - A stop whose message starts with `QUESTION:` passes: the AI is waiting for you.
   - Work on the default branch is refused ("move it to a branch").
   - Compares with the last green commit, so committing can't hide unchecked work.
