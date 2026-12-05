@@ -84,6 +84,8 @@ else
     run verify-frontend
   fi
 fi
+grep -q '^backend/Cargo.lock$' <<<"$files" && run audit-backend
+grep -q '^frontend/package-lock.json$' <<<"$files" && run audit-frontend
 
 fingerprint > "$state/green"
 git rev-parse --verify --quiet HEAD > "$state/green-commit" || true

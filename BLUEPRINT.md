@@ -131,7 +131,8 @@ Rust DTOs + routes (utoipa)  ──▶  openapi.json  ──▶  ng-openapi-gen 
 |---|---|---|
 | `cargo nextest run -p <crate>` | while coding | tests of the touched crate |
 | `just quick` | while coding | `cargo check` + `tsc` |
-| `just verify-backend` / `verify-frontend` | before finishing (Stop hook) | fmt, clippy, `.sqlx` cache refresh, squawk, tests / prettier, eslint, knip, build, tests |
+| `just migrate` | after adding a migration | squawk, then apply it (`just reset-db` after editing an unpushed one) |
+| `just verify-backend` / `verify-frontend` | before finishing (Stop hook) | squawk, fmt, clippy, `.sqlx` cache refresh, tests / prettier, eslint, knip, build, tests |
 | CI `check` | every PR | the above + coverage ≥ 80 % (both sides, every file but generated code and wiring), cargo-deny, npm audit, generated-code check, Docker images + Playwright. Rust builds and image layers are cached between runs |
 
 **Hooks** (`.claude/settings.json`, run with `bash`, need `jq`):
@@ -142,6 +143,8 @@ Rust DTOs + routes (utoipa)  ──▶  openapi.json  ──▶  ng-openapi-gen 
   - Work on the default branch is refused ("move it to a branch").
   - Compares with the last green commit, so committing can't hide unchecked work.
   - Skips instantly when nothing changed since the last green run.
+  - A changed lockfile also runs cargo-deny / npm audit, so a dependency CI would refuse
+    (vulnerable, unmaintained) is caught before finishing.
   - Time budget 25 min. Timeout or 5 failed attempts in a row: the AI stops and *you* see
     "the work is NOT verified" (never a silent pass).
 
@@ -273,7 +276,7 @@ doesn't re-debate them.
 | `README.md` | the project's own README (how to start, commands, what's included) |
 | `CLAUDE.md`, `backend/CLAUDE.md`, `frontend/CLAUDE.md` | AI rules, short and scoped |
 | `.claude/settings.json`, `hooks/`, `skills/tdd/` | permissions, format + Stop gate, TDD workflow |
-| `justfile` | migrate / quick / verify / gen-api / e2e / up / remove-example |
+| `justfile` | migrate / reset-db / quick / verify / audit / gen-api / e2e / up / remove-example |
 | `backend/` | workspace, lints, skeleton (example, health, errors), tests, `Cargo.lock`, `.sqlx` |
 | `frontend/` | Angular app + lockfile, eslint, prettier, knip, proxy, error interceptor, nginx + security headers |
 | `e2e/` | Playwright config + lockfile, smoke, example and accessibility tests |
