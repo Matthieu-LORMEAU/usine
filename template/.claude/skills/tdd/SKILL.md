@@ -15,6 +15,9 @@ description: Build a new behavior test-first from plain-language acceptance crit
    - main user flow only → Playwright in /e2e
    - UI behavior → `*.spec.ts`
    Name tests as the behavior: `taken_email_is_rejected`.
+   Edge cases that criteria rarely state, worth a test when they apply: two requests at once
+   (a limit or a last item: run them concurrently with `tokio::join!`), a time rule that must
+   still hold at every later action (not only on create), repeated actions (twice the same).
    Stub missing signatures with `todo!()` so tests compile (clippy forbids it, so none survive).
 3. **Red.** Run them. Each must fail because the behavior is missing, not for another reason.
 4. **Checkpoint.** STOP with a message starting `QUESTION:` that shows a table:
