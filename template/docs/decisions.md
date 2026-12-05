@@ -15,6 +15,8 @@ One line each: decision, then why. Change by discussion, then update here.
 - API errors use RFC 9457 Problem Details: one typed error shape for the frontend; one Angular
   interceptor shows them.
 - Lists page by "older than the last id" (UUIDv7 primary keys), at most 100 items: no OFFSET.
+- Dates and times: the `time` crate (sqlx and utoipa support it), `timestamptz` columns, UTC in
+  the API; chrono is unmaintained (RUSTSEC-2026-0543), so cargo-deny refuses it.
 - A small example feature (notes) shows every layer; `just remove-example` deletes it. <!-- example: notes -->
 
 ## Security
