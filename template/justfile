@@ -3,9 +3,15 @@
 default:
     @just --list
 
-# Apply new migrations to the dev database (SQLx checks queries against it while compiling)
+# Apply new migrations to the dev database (SQLx checks queries against it while compiling).
+# squawk first: an applied migration must not be edited, so it is checked before it is applied.
 migrate:
+    find backend/migrations -name '*.sql' -exec squawk {} +
     cd backend && sqlx migrate run
+
+# Recreate the dev database from the migrations: after editing one not yet pushed
+reset-db:
+    cd backend && sqlx database reset -y -f
 
 # Inner loop: type-check both sides (seconds)
 quick:
@@ -22,7 +28,6 @@ lint-backend: migrate
     # Keeps backend/.sqlx in step with the queries (the Docker build compiles without a database);
     # commit it with the change. CI fails if the committed cache is stale.
     cd backend && cargo sqlx prepare --workspace -- --all-targets
-    find backend/migrations -name '*.sql' -exec squawk {} +
 
 verify-backend: lint-backend
     cd backend && cargo nextest run --workspace --locked
@@ -46,12 +51,18 @@ gen-api:
     cd frontend && npx ng-openapi-gen --input ../openapi.json --output src/app/api
 
 # CI: like verify, plus coverage, supply chain, and tests run once (coverage runs them)
-ci-backend: lint-backend
+ci-backend: lint-backend && audit-backend
     cd backend && cargo llvm-cov nextest --workspace --locked --ignore-filename-regex '(main\.rs|/bin/)' --fail-under-lines 80
+
+ci-frontend: lint-frontend && audit-frontend
+    cd frontend && npx ng test --watch=false --coverage
+
+# Supply chain: advisories (unmaintained too), licenses, sources. The Stop hook runs it when
+# the lockfile changed, so a dependency CI would refuse is caught before finishing.
+audit-backend:
     cd backend && cargo deny check
 
-ci-frontend: lint-frontend
-    cd frontend && npx ng test --watch=false --coverage
+audit-frontend:
     cd frontend && npm audit --audit-level=high
 
 # Playwright main flows; starts the backend and `ng serve` itself (works in the dev container)
@@ -87,7 +98,7 @@ remove-example:
       && cargo fmt)
     (cd frontend && npm uninstall --silent @angular/forms \
       && npx prettier --log-level warn --write src/app/app.routes.ts)
-    (cd backend && sqlx database reset -y -f >/dev/null)
+    just reset-db >/dev/null
     just prepare gen-api
     sed -i '/^# Delete the notes example/,$d' justfile
     sed -i '${/^$/d}' justfile

@@ -32,7 +32,8 @@ claude                        # inside it: describe the feature you want
 |---|---|
 | `just quick` | type-check backend and frontend (seconds) |
 | `just verify` | everything the AI must pass before finishing |
-| `just migrate` | apply new database migrations |
+| `just migrate` | check (squawk) and apply new database migrations |
+| `just reset-db` | recreate the dev database from the migrations |
 | `just gen-api` | regenerate the typed Angular client from the backend's OpenAPI |
 | `just e2e` | Playwright main flows (inside the container) |
 | `just up` / `just down` | production-like stack (on your computer) |

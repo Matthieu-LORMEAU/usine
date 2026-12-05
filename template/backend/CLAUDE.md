@@ -25,7 +25,8 @@ api → app → domain,  app → db → domain
 - No query inside a loop: load related rows for a whole list in one query (`WHERE id = ANY($1)`).
 - Every foreign key gets an index (a db test checks it; list a deliberate exception in
   `FOREIGN_KEYS_WITHOUT_INDEX`).
-- New migration: `sqlx migrate add <name>`, then `just migrate`. Never edit an applied one.
+- New migration: `sqlx migrate add <name>`, then `just migrate` (squawk checks it first).
+  Never edit a pushed one; one not yet pushed: edit it, then `just reset-db`.
   Start it with `SET LOCAL lock_timeout = '1s'; SET LOCAL statement_timeout = '5s';` (squawk checks).
 - Index on an existing table: its own migration, outside a transaction, built without locking:
   ```sql

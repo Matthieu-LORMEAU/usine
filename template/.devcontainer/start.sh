@@ -36,7 +36,8 @@ for dir in frontend e2e; do
   fi
 done
 
-just migrate >/dev/null
+# A failing migration must not lock you out of the container that fixes it.
+just migrate >/dev/null || echo "Migrations failed (see above): fix the migration, then 'just migrate' (or 'just reset-db')." >&2
 
 # Commits need an identity, and this container doesn't see the one on your computer.
 # Asked once, kept in the project's .git/config.
