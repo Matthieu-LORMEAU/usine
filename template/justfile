@@ -7,7 +7,7 @@ default:
 # squawk first: an applied migration must not be edited, so it is checked before it is applied.
 migrate:
     find backend/migrations -name '*.sql' -exec squawk {} +
-    cd backend && sqlx migrate run
+    cd backend && sqlx database create && sqlx migrate run
 
 # Recreate the dev database from the migrations: after editing one not yet pushed
 reset-db:

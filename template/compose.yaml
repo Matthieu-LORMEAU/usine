@@ -11,8 +11,9 @@ services:
       additional_contexts: { e2e: ./e2e }
     pull_policy: build # rebuild when the Dockerfile changes (cached otherwise)
     environment:
-      # Dev database superuser: sqlx::test creates a fresh database per test.
-      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/app
+      # Dev database superuser: sqlx::test creates a fresh database per test. Its own database,
+      # reset at will while a migration is written; the app you run (`just up`) keeps `app`.
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/dev
       CLAUDE_CONFIG_DIR: /home/vscode/.claude
       CARGO_TARGET_DIR: /home/vscode/build/target # outside the project; `cargo clean` deletes it
     volumes:
