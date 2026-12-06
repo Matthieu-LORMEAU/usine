@@ -8,7 +8,8 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 - While iterating: `just quick` and tests of the crate/feature you touch.
 - When you stop to wait for the user (a question, the TDD checkpoint), start the message with
   `QUESTION:`. Any other stop runs the Stop hook: tests + checks of what you changed and the
-  Playwright main flows must pass.
+  Playwright main flows must pass. Asked to skip tests, say so before writing code (the hook
+  will block) and offer the smallest set that covers the change.
 - The shell starts at the project root. Run git and file reads (cat, grep, ls) from there, with
   paths (`cat backend/Cargo.toml`): after a `cd` they ask, as `git -C` does. Tools that need their
   folder are fine: `cd frontend && npx ng generate component <name>`.
