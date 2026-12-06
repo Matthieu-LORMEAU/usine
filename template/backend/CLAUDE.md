@@ -7,6 +7,9 @@ api → app → domain,  app → db → domain
   validate: db maps rows into these types.
 - db: SQLx queries only, `sqlx::query!`/`query_as!`/`query_scalar!` (compile-time checked).
   Functions take `db: impl PgExecutor<'_>` so they work on the pool and inside transactions.
+  With a join, a CTE or an expression, state each output column's nullability in the query
+  (`c.id AS "id!"`, `co.name AS "company_name?"`): SQLx otherwise guesses it from the query
+  plan, which changes with the data, and code that compiled stops compiling.
 - app: use cases (`place_order`, `checkout`). Coordinates domains and db calls. A use case that
   writes more than once opens a transaction: `let mut tx = pool.begin().await?;` → pass
   `&mut *tx` to db functions → `tx.commit().await?`. Traits only for external services (mail, payment).
