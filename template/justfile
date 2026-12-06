@@ -91,13 +91,14 @@ remove-example:
       backend/migrations/*_notes.sql frontend/src/app/notes e2e/tests/notes.spec.ts
     touch backend/migrations/.gitkeep
     { git grep -l 'example: notes' -- ':!justfile' || true; } | xargs -r sed -i '/example: notes/d'
-    # Dependencies only the example used (the unused-dependency checks fail on them)
-    (cd backend && cargo remove -q -p domain thiserror uuid && cargo remove -q -p db domain \
+    # Crate dependencies only the example used (the unused-dependency check fails on them). The
+    # workspace keeps them: the next feature needs them back without a new approval.
+    (cd backend && workspace=$(cat Cargo.toml) \
+      && cargo remove -q -p domain thiserror uuid && cargo remove -q -p db domain \
       && cargo remove -q -p app domain && cargo remove -q -p app --dev sqlx \
       && cargo remove -q -p api domain uuid && cargo remove -q -p api --dev serde_json \
-      && cargo fmt)
-    (cd frontend && npm uninstall --silent @angular/forms \
-      && npx prettier --log-level warn --write src/app/app.routes.ts)
+      && printf '%s\n' "$workspace" > Cargo.toml && cargo fmt)
+    (cd frontend && npx prettier --log-level warn --write src/app/app.routes.ts)
     just reset-db >/dev/null
     just prepare gen-api
     sed -i '/^# Delete the notes example/,$d' justfile

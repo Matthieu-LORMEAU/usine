@@ -1,5 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip/schema.json",
   "ignore": ["src/app/api/**"],
-  "ignoreDependencies": ["ng-openapi-gen", "prettier"]
+  "ignoreDependencies": ["ng-openapi-gen", "prettier", "@angular/forms"]
 }
