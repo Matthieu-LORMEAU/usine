@@ -9,7 +9,9 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 - When you stop to wait for the user (a question, the TDD checkpoint), start the message with
   `QUESTION:`. Any other stop runs the Stop hook: tests + checks of what you changed and the
   Playwright main flows must pass.
-- The shell starts at the project root: run git there, without `cd` or `git -C` (both ask).
+- The shell starts at the project root. Run git and file reads (cat, grep, ls) from there, with
+  paths (`cat backend/Cargo.toml`): after a `cd` they ask, as `git -C` does. Tools that need their
+  folder are fine: `cd frontend && npx ng generate component <name>`.
 - Work on a branch (`git switch -c <name>`), never on main. Commit after each green step, small
   commits. Never push.
 

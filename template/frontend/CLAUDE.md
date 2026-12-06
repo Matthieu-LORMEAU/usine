@@ -21,7 +21,8 @@ Follow the official Angular style guide and CLI defaults. Create files with `npx
   words wrap.
 - Look at what you changed: `just e2e` saves each flow's last screen, desktop and phone, in
   e2e/test-results/*/test-finished-1.png. Read those images: tests pass on a page that is cut
-  off, overlapping or unstyled.
+  off, overlapping or unstyled. So a flow ends on its page full of data, not after a delete
+  (deleting gets a flow of its own).
 - No inline `<script>` or third-party scripts: the Content-Security-Policy blocks them.
 - Tests: `*.spec.ts` next to the file, testing behavior (what the user sees), not internals.
   Main user flows: Playwright in /e2e.
