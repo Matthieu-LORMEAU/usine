@@ -196,6 +196,7 @@ For unattended runs, say "no checkpoint".
 | Generated code edited by hand or stale | permission deny + CI regeneration check |
 | Untested code | coverage ≥ 80 % on each side (generated code and wiring excepted), with and without the example |
 | Accessibility | angular-eslint accessibility rules + axe in Playwright |
+| A page that works but looks broken (cut off, overlapping, unusable on a phone) | Playwright runs the flows at desktop and phone width and saves a screenshot of each; the AI reads them after a UI change |
 | Inline or third-party scripts | Content-Security-Policy in nginx, checked by Playwright |
 
 **Permissions** (`.claude/settings.json`):

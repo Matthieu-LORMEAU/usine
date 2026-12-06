@@ -24,6 +24,7 @@ description: Build a new behavior test-first from plain-language acceptance crit
    criterion → test name → layer. Wait for approval. (Skip only if the user said "no checkpoint".)
 5. **Green.** Write the minimum code to pass. Run only the touched crate/spec while iterating.
 6. **Finish.** For a change over ~100 lines, invoke the `simplify` skill. Then `just verify` and
-   `just e2e` (it runs here, starting what it needs; the Stop hook runs both). Commit.
+   `just e2e` (it runs here, starting what it needs; the Stop hook runs both). For a UI change,
+   read its screenshots (frontend/CLAUDE.md). Commit.
 
 Don't add tests beyond the criteria except for an edge case you found; then say which and why.

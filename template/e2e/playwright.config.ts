@@ -11,11 +11,16 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "retain-on-failure",
+    // test-results/*/test-finished-1.png: what each flow looks like, for whoever changed it to see.
+    screenshot: "on",
     // http://frontend:8080 isn't a secure origin, so Chrome would ignore the headers that need one
     // (COOP); production serves HTTPS, so test as a secure origin too.
     launchOptions: { args: [`--unsafely-treat-insecure-origin-as-secure=${baseURL}`] },
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "phone", use: { ...devices["Pixel 7"] } },
+  ],
   webServer: process.env["BASE_URL"]
     ? undefined
     : [

@@ -17,6 +17,11 @@ Follow the official Angular style guide and CLI defaults. Create files with `npx
 - Strict TS + strictTemplates; eslint blocks `any`, `!` and `as` casts (except in tests).
 - Accessible by default: semantic HTML, labels on inputs, keyboard usable. angular-eslint's
   accessibility rules and axe (in e2e) check it.
+- Fits a phone: the e2e flows also run at phone width; wide content stacks or scrolls, long
+  words wrap.
+- Look at what you changed: `just e2e` saves each flow's last screen, desktop and phone, in
+  e2e/test-results/*/test-finished-1.png. Read those images: tests pass on a page that is cut
+  off, overlapping or unstyled.
 - No inline `<script>` or third-party scripts: the Content-Security-Policy blocks them.
 - Tests: `*.spec.ts` next to the file, testing behavior (what the user sees), not internals.
   Main user flows: Playwright in /e2e.
