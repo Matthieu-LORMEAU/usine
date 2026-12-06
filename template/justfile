@@ -23,7 +23,7 @@ verify: verify-backend gen-api verify-frontend
 
 lint-backend: migrate
     cd backend && cargo fmt --check
-    # Any warning fails, cargo's own too (unused dependencies)
+    # Any warning fails, cargo's own too
     cd backend && CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets --locked
     # Keeps backend/.sqlx in step with the queries (the Docker build compiles without a database);
     # commit it with the change. CI fails if the committed cache is stale.
@@ -91,8 +91,8 @@ remove-example:
       backend/migrations/*_notes.sql frontend/src/app/notes e2e/tests/notes.spec.ts
     touch backend/migrations/.gitkeep
     { git grep -l 'example: notes' -- ':!justfile' || true; } | xargs -r sed -i '/example: notes/d'
-    # Crate dependencies only the example used (the unused-dependency check fails on them). The
-    # workspace keeps them: the next feature needs them back without a new approval.
+    # Crate dependencies only the example used. The workspace keeps them: the next feature needs
+    # them back without a new approval.
     (cd backend && workspace=$(cat Cargo.toml) \
       && cargo remove -q -p domain thiserror uuid && cargo remove -q -p db domain \
       && cargo remove -q -p app domain && cargo remove -q -p app --dev sqlx \

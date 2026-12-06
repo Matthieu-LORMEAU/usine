@@ -18,16 +18,22 @@ proptest = "1"
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls", "macros", "migrate", "uuid"] }
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls", "macros", "migrate", "uuid", "time"] }
 thiserror = "2"
+# Dates and times (docs/decisions.md): here so a feature needs no new approval to use them.
+time = { version = "0.3", features = ["serde-human-readable", "serde-well-known"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
 tower = { version = "0.5", features = ["timeout", "util"] }
 tower-http = { version = "0.7", features = ["catch-panic", "request-id", "trace", "util"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
-utoipa = { version = "6", features = ["uuid"] }
+utoipa = { version = "6", features = ["uuid", "time"] }
 utoipa-axum = "0.3"
 uuid = { version = "1", features = ["serde"] }
+
+[workspace.lints.cargo]
+# The workspace lists what crates may use (some only once a feature needs them).
+unused_workspace_dependencies = "allow"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -167,8 +167,8 @@ For unattended runs, say "no checkpoint".
 
 ## 7. Staying lean
 
-- **Tools remove bloat**: clippy and rustfmt, cargo's unused-dependency lint, `knip` (unused
-  TS files/exports/deps), angular-eslint, prettier.
+- **Tools remove bloat**: clippy and rustfmt, `knip` (unused TS files/exports/deps),
+  angular-eslint, prettier.
 - **CLAUDE.md rules**: smallest change; no unrequested features or abstractions; no comments
   restating code; no dependency without asking; short replies.
 - **Short, scoped CLAUDE.md files** (root + backend + frontend).
@@ -185,7 +185,7 @@ For unattended runs, say "no checkpoint".
 | Every error, including unknown routes, wrong methods and timeouts, is a Problem Details response | api fallbacks + timeout handler, HTTP tests |
 | A promise neither awaited nor `void`ed; `console.log` | type-aware eslint |
 | A foreign key without an index | `db` test reading the catalog (allowlist for deliberate exceptions) |
-| Unused dependencies | cargo's lint, knip |
+| Unused dependencies | knip (frontend). Backend: none (cargo flags no unused dependency of a crate; the workspace lists settled crates such as `time` ahead of use) |
 | No `#[allow]`: only `#[expect(lint, reason = "...")]`, visible in review | clippy `allow_attributes*` |
 | No `any`, `!`, `as` (except tests), `@ts-ignore`, `@ts-expect-error`, `eslint-disable` | eslint config (`noInlineConfig`) |
 | Template type errors | strict TypeScript 6 + `strictTemplates` |
