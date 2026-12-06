@@ -19,7 +19,8 @@ description: Build a new behavior test-first from plain-language acceptance crit
    (a limit or a last item: run them concurrently with `tokio::join!`), a time rule that must
    still hold at every later action (not only on create), repeated actions (twice the same).
    Stub missing signatures with `todo!()` so tests compile (clippy forbids it, so none survive).
-3. **Red.** Run them. Each must fail because the behavior is missing, not for another reason.
+3. **Red.** Run them, Playwright too (`just e2e` starts the backend and frontend itself). Each must
+   fail because the behavior is missing, not for another reason.
 4. **Checkpoint.** STOP with a message starting `QUESTION:` that shows a table:
    criterion → test name → layer. Wait for approval. (Skip only if the user said "no checkpoint".)
 5. **Green.** Write the minimum code to pass. Run only the touched crate/spec while iterating.
