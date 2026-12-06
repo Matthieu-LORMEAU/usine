@@ -13,6 +13,11 @@ migrate:
 reset-db:
     cd backend && sqlx database reset -y -f
 
+# SQL on the dev database, e.g. just sql "EXPLAIN ANALYZE SELECT ..."
+[positional-arguments]
+sql query:
+    psql "$DATABASE_URL" -c "$1"
+
 # Inner loop: type-check both sides (seconds)
 quick:
     cd backend && cargo check --workspace --all-targets

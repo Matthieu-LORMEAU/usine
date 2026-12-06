@@ -26,6 +26,8 @@ api → app → domain,  app → db → domain
   `ApiError::internal` (logged, generic message to the user).
 - Lists take a `domain::page::Limit` and page by "older than the last id" (ids are UUIDv7), not OFFSET.
 - No query inside a loop: load related rows for a whole list in one query (`WHERE id = ANY($1)`).
+- A query to check or speed up: `just sql "EXPLAIN ANALYZE ..."` on the dev database (yours to fill
+  with test rows; `just reset-db` empties it).
 - Every foreign key gets an index (a db test checks it; list a deliberate exception in
   `FOREIGN_KEYS_WITHOUT_INDEX`).
 - New migration: `sqlx migrate add <name>`, then `just migrate` (squawk checks it first).

@@ -277,7 +277,7 @@ doesn't re-debate them.
 | `README.md` | the project's own README (how to start, commands, what's included) |
 | `CLAUDE.md`, `backend/CLAUDE.md`, `frontend/CLAUDE.md` | AI rules, short and scoped |
 | `.claude/settings.json`, `hooks/`, `skills/tdd/` | permissions, format + Stop gate, TDD workflow |
-| `justfile` | migrate / reset-db / quick / verify / audit / gen-api / e2e / up / remove-example |
+| `justfile` | migrate / reset-db / sql / quick / verify / audit / gen-api / e2e / up / remove-example |
 | `backend/` | workspace, lints, skeleton (example, health, errors), tests, `Cargo.lock`, `.sqlx` |
 | `frontend/` | Angular app + lockfile, eslint, prettier, knip, proxy, error interceptor, nginx + security headers |
 | `e2e/` | Playwright config + lockfile, smoke, example and accessibility tests |
