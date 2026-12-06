@@ -25,4 +25,5 @@ Follow the official Angular style guide and CLI defaults. Create files with `npx
   (deleting gets a flow of its own).
 - No inline `<script>` or third-party scripts: the Content-Security-Policy blocks them.
 - Tests: `*.spec.ts` next to the file, testing behavior (what the user sees), not internals.
-  Main user flows: Playwright in /e2e.
+  Main user flows: Playwright in /e2e. After a click that opens another page, wait for that page
+  (its heading) before filling: a field of the same name on the old page takes the text otherwise.
