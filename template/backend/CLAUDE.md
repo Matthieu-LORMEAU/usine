@@ -31,12 +31,11 @@ api → app → domain,  app → db → domain
 - Index on an existing table: its own migration, outside a transaction, built without locking:
   ```sql
   -- no-transaction
-  -- squawk-ignore-file ban-concurrent-index-creation-in-transaction
-  SET lock_timeout = '1s';
-  SET statement_timeout = '1h';
+  -- squawk-ignore-file require-timeout-settings
   CREATE INDEX CONCURRENTLY IF NOT EXISTS orders_user_id_idx ON orders (user_id);
   ```
-  (`-- no-transaction` must be the first line.) Filling a new column on a big table: in batches
+  (`-- no-transaction` must be the first line. One statement only: Postgres runs a file of several
+  in one transaction, which CONCURRENTLY refuses; it doesn't block writes, so no timeouts.) Filling a new column on a big table: in batches
   from app code, not in a migration (the 5 s timeout would stop it).
 - After changing SQL or the schema: `just prepare` (verify does it too), commit .sqlx/ with the change.
 - After changing routes/DTOs: `just gen-api`.
