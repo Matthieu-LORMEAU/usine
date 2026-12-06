@@ -6,7 +6,8 @@
       "Bash(cargo fmt *)", "Bash(cargo sqlx *)", "Bash(cargo run *)", "Bash(sqlx migrate *)",
       "Bash(npx ng *)", "Bash(npx playwright test *)", "Bash(npx prettier *)", "Bash(npx tsc *)",
       "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git show *)",
-      "Bash(git add *)", "Bash(git commit *)", "Bash(git switch *)", "Bash(git branch *)"
+      "Bash(git add *)", "Bash(git mv *)", "Bash(git commit *)", "Bash(git switch *)",
+      "Bash(git branch *)"
     ],
     "ask": [
       "Bash(cargo add *)", "Bash(npm install *)", "Bash(npm i *)", "Bash(npm uninstall *)",
