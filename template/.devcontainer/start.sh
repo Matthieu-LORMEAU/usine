@@ -47,6 +47,14 @@ if [ -t 0 ] && ! git config user.email >/dev/null; then
   read -rp "Email: " git_email && git config user.email "$git_email"
 fi
 
+# Auto mode: routine commands run unasked, the ask and deny rules in .claude/settings.json still
+# stop. Set once in this project's Claude settings (a project file can't); /config changes it.
+settings=/home/vscode/.claude/settings.json
+if ! jq -e .permissions.defaultMode "$settings" >/dev/null 2>&1; then
+  { cat "$settings" 2>/dev/null || echo '{}'; } | jq '.permissions.defaultMode = "auto"' >"$settings.new"
+  mv "$settings.new" "$settings"
+fi
+
 if [ "${1:-}" = bash ] && [ -t 0 ]; then
   cat <<'EOF'
 
