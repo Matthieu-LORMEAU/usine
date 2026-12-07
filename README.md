@@ -65,7 +65,6 @@ README lists its commands.
 | `template/` | the project, copied as is; `__PROJECT_NAME__` is replaced by the name |
 | `new.sh`, `new.ps1` | the creation scripts |
 | `BLUEPRINT.md` | why the project is built this way, and what is validated |
-| `REVIEW-PROMPT.md` | prompt for an independent review of the blueprint |
 | `.github/workflows/template.yml` | creates a project on every OS and runs all its checks, weekly too |
 
 ## Contributing
