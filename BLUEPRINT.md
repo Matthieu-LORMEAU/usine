@@ -7,7 +7,7 @@ tools, not by you reading every line.
 1. **Enforce, don't instruct.** Compiler > linter > test > hook > CLAUDE.md. A rule only in prose gets broken.
 2. **Fast, clear feedback.** Every mistake becomes a short error message the AI can fix.
 3. **Lean.** The smallest idiomatic code that works. Tools remove the rest.
-4. **You own the *what*, the AI owns the *how*.** You write acceptance criteria and approve test names.
+4. **You own the *what*, the AI owns the *how*.** You write acceptance criteria and answer the product questions they leave open.
 
 `template/` is a complete, working project (a small example feature, health check, errors, CI,
 a production-like local stack), not just config. `new.sh` / `new.ps1` copy it into a new
@@ -156,12 +156,14 @@ in parallel (one throwaway database each), Playwright covers only main flows.
 ## 6. TDD workflow (`/tdd` skill)
 
 1. **You** write 3–6 plain-language acceptance criteria.
-2. **AI** writes one test per criterion at the lowest layer that proves it, runs them (red).
-3. **AI stops** with `QUESTION:` and shows: criterion → test name → layer. **You check only this table.**
-4. **AI** implements until green, runs `simplify` on bigger changes, `just verify`, commits.
+2. **AI stops** with `QUESTION:` only for product choices a usual default can't settle (each
+   question with its proposed default), all in one message.
+3. **AI** writes one test per criterion at the lowest layer that proves it, runs them (red),
+   implements until green, runs `simplify` on bigger changes, `just verify`, commits.
+4. **AI ends** with criterion → test name → layer and the defaults it took. **You check only this.**
 
-The checkpoint is the real test-first enforcement; the Stop hook is the safety net.
-For unattended runs, say "no checkpoint".
+The Stop hook enforces tests and checks. Say "show me the tests first" to stop at red.
+(A wait on test names was dropped: in a 15-step trial it was approved unchanged every time.)
 
 ---
 
@@ -206,8 +208,10 @@ For unattended runs, say "no checkpoint".
   the checks (lint, toolchain, coverage and TypeScript settings).
 - *deny*: editing generated code, reading/editing `.env`, force push.
 
-These shape how the AI works; they are not a sandbox. How you run the AI (permission mode,
-where) is your call.
+The dev container starts Claude Code in auto mode (set once in the project's Claude settings
+volume; a project's settings.json can't set it): routine commands run without a prompt, the
+*ask* and *deny* rules above still apply. These shape how the AI works; they are not a sandbox.
+How you run the AI (permission mode, where) is your call.
 
 ---
 

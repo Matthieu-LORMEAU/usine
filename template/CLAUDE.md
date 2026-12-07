@@ -4,15 +4,15 @@ Rust (Axum, SQLx) backend + Angular frontend. See backend/CLAUDE.md and frontend
 Settled decisions are in docs/decisions.md: don't re-debate them, propose an update instead.
 
 ## Workflow
-- New behavior = `/tdd` skill: acceptance criteria → tests → user approves test names → implement.
+- New behavior = `/tdd` skill: acceptance criteria → open product questions (if any) → tests → implement.
 - While iterating: `just quick` and tests of the crate/feature you touch.
-- When you stop to wait for the user (a question, the TDD checkpoint), start the message with
+- When you stop to wait for the user (a question), start the message with
   `QUESTION:`. Any other stop runs the Stop hook: tests + checks of what you changed and the
   Playwright main flows must pass. Asked to skip tests, say so before writing code (the hook
   will block) and offer the smallest set that covers the change.
-- The shell starts at the project root. Run git and file reads (cat, grep, ls) from there, with
-  paths (`cat backend/Cargo.toml`): after a `cd` they ask, as `git -C` does. Tools that need their
-  folder are fine: `cd frontend && npx ng generate component <name>`.
+- The shell starts at the project root and a `cd` carries over to later commands: run git and
+  file reads from the root with paths (`cat backend/Cargo.toml`), and `cd` only with the tool
+  that needs its folder (`cd frontend && npx ng generate component <name>`).
 - Work on a branch (`git switch -c <name>`), never on main. Commit after each green step, small
   commits. Never push.
 

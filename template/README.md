@@ -13,13 +13,17 @@ claude                        # inside it: describe the feature you want
 ```
 
 - The first start asks for your name and email for git commits (kept in this project).
+- Claude Code starts in auto mode: routine commands run without asking; adding a dependency,
+  editing the checks, `git push` and commands that discard work still ask (`/config` to change).
 - `docker compose up --build` (on your machine) runs the production-like app on
   http://localhost:8080: nginx, the backend and Postgres, as Docker images.
 
 ## Working with the AI
 
 - Describe what you want as a few acceptance criteria ("a user can …"). The AI uses the `/tdd`
-  skill: it writes the tests first and shows you a table of test names to approve.
+  skill: it asks only the product questions it can't settle with a usual default, writes the
+  tests first, and ends with a table of criteria and test names (say "show me the tests first"
+  to review them before it implements).
 - It works on a branch and can't finish until the tests and checks for what it changed pass.
 - You review the pull request's checks and behavior; CI is the gate to `main` (make the `check`
   job required in the repository's branch protection).

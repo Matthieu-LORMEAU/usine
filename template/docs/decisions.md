@@ -31,7 +31,7 @@ One line each: decision, then why. Change by discussion, then update here.
 - JSON logs with request ids (never query strings or personal data), /api/health for checks.
 
 ## Workflow
-- TDD via /tdd skill with a human checkpoint on test names; Stop hook requires tests + green checks.
+- TDD via /tdd skill, stopping only for open product questions; Stop hook requires tests + green checks.
 - Lean over complete: no speculative abstractions; /simplify for changes over ~100 lines.
 - Development happens in a dev container (`docker compose run --rm dev`): same toolchain
   everywhere, any editor. Tools are baked into its image (versions in .devcontainer/tool-versions,
