@@ -48,7 +48,9 @@ else
 fi
 files=$( { git diff --name-only "$base"; untracked | tr '\0' '\n'; } | sort -u)
 
-grep -qE '^(backend|frontend|e2e)/|^justfile$' <<<"$files" || exit 0  # only code needs checks
+# Only code needs checks: files in top-level folders (docs/ and dot folders aside) and the justfile.
+code=$(grep -vE '^(docs|\.[^/]*)/' <<<"$files" | grep -E '/|^justfile$')
+[ -n "$code" ] || exit 0
 [ "$(cat "$state/green" 2>/dev/null)" = "$(fingerprint)" ] && exit 0   # unchanged since green
 
 [ "$(git branch --show-current)" = "$default" ] \
@@ -83,6 +85,7 @@ else
   if grep -q '^frontend/' <<<"$files" || [ -n "$(git status --porcelain -- frontend/src/app/api)" ]; then
     run verify-frontend
   fi
+  grep -qvE '^(backend|frontend|e2e)/' <<<"$code" && run verify-components
 fi
 grep -q '^backend/Cargo.lock$' <<<"$files" && run audit-backend
 grep -q '^frontend/package-lock.json$' <<<"$files" && run audit-frontend

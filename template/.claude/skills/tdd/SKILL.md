@@ -8,7 +8,9 @@ description: Build a new behavior test-first from plain-language acceptance crit
 1. **Criteria.** Restate the user's acceptance criteria as a numbered list. Don't invent behavior.
    If a product choice is open and a wrong guess means rework (what a field means, who sees
    what, what happens to existing data), STOP: ask all such questions in one message starting
-   `QUESTION:`, each with the default you'd pick. Otherwise take the usual default and go on.
+   `QUESTION:`, each with the default you'd pick. Do the same for choices costly to undo: on a new
+   project's first feature, who it's for and what the first version includes; a third-party
+   service; personal data kept. Otherwise take the usual default and go on.
 2. **Tests.** One test per criterion. Test behavior, not functions. Pick the lowest layer that proves it:
    - business rule → `#[test]` in crates/domain (proptest for validated types)
    - use case / persistence → `#[sqlx::test(migrator = "db::MIGRATOR")]` in crates/app
