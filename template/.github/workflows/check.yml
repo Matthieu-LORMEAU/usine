@@ -48,7 +48,7 @@ jobs:
         run: |
           docker compose run --rm dev bash -c '
             set -e
-            just ci-backend ci-frontend gen-api
+            just ci-backend ci-frontend verify-components gen-api
             if [ -n "$(git status --porcelain)" ]; then
               git status --porcelain
               echo "::error::Generated code is stale: run just verify and just gen-api, then commit."

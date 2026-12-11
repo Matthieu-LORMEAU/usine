@@ -13,6 +13,9 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 - The shell starts at the project root and a `cd` carries over to later commands: run git and
   file reads from the root with paths (`cat backend/Cargo.toml`), and `cd` only with the tool
   that needs its folder (`cd frontend && npx ng generate component <name>`).
+- A new top-level folder of code (a worker, another language) is a component: before its
+  feature code, add a `verify-<folder>` recipe (lint + tests) and its Dependabot entry, and pin
+  its dependencies in a lockfile (`just verify-components` checks the first two).
 - Work on a branch (`git switch -c <name>`), never on main. Commit after each green step, small
   commits. Never push.
 
