@@ -23,3 +23,10 @@ test("the home page has no accessibility violations", async ({ page }) => {
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test("nginx sends the security headers", async ({ request }) => {
+  test.skip(!process.env["BASE_URL"], "only nginx sends them, ng serve doesn't");
+  const headers = (await request.get("/")).headers();
+  expect(headers["content-security-policy"]).toContain("script-src 'self'");
+  expect(headers["strict-transport-security"]).toBe("max-age=31536000");
+});

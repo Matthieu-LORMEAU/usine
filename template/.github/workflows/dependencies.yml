@@ -27,7 +27,7 @@ jobs:
           APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'deps-approved') }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          lockfiles=('*Cargo.lock' '*package-lock.json')
+          lockfiles=('*.lock' '*package-lock.json' '*requirements*.txt' '*go.sum')
           changed=$(git diff --name-only "origin/$BASE...HEAD" -- "${lockfiles[@]}")
           [ -n "$changed" ] || exit 0
           if [ "$ACTION" = synchronize ] && [ "$APPROVED" = true ] \
