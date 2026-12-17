@@ -26,7 +26,8 @@ claude                        # inside it: describe the feature you want
   to review them before it implements).
 - It works on a branch and can't finish until the tests and checks for what it changed pass.
 - You review the pull request's checks and behavior; CI is the gate to `main` (make the `check`
-  job required in the repository's branch protection).
+  job required in the repository's branch protection: GitHub offers it on public repositories,
+  or private ones with a paid plan. Without it, CI still runs and reports, but doesn't block).
 - Rules for the AI: `CLAUDE.md`, `backend/CLAUDE.md`, `frontend/CLAUDE.md`.
   Settled decisions: `docs/decisions.md`.
 

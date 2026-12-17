@@ -2,7 +2,8 @@
 
 ## Crates (dependency direction is enforced by Cargo.toml)
 api → app → domain,  app → db → domain
-- domain: pure types + business rules. No IO, no async, no sqlx/axum/tokio.
+- domain: pure types + business rules. No IO, no async, no sqlx/axum/tokio/serde/utoipa: only
+  the stable crates in the justfile's `domain_crates` (checked by `just verify-backend`).
   Entities and validated newtypes (`Order`, `Email`, `OrderId`), enums for states. Parse, don't
   validate: db maps rows into these types.
 - db: SQLx queries only, `sqlx::query!`/`query_as!`/`query_scalar!` (compile-time checked).
