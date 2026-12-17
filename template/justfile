@@ -24,9 +24,35 @@ quick:
     cd frontend && npx tsc --noEmit -p tsconfig.app.json
 
 # Before finishing: the Stop hook runs the parts you touched (verify-backend, gen-api, verify-frontend)
-verify: verify-backend gen-api verify-frontend
+verify: verify-backend gen-api verify-frontend verify-components
+
+# Any other top-level folder of code (a worker, a CLI) is a component: it needs a
+# verify-<folder> recipe (lint + tests), and a Dependabot entry if it has dependencies.
+verify-components:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    recipes=$(just --summary)
+    for dir in $(git ls-files --cached --others --exclude-standard | grep / | cut -d/ -f1 | sort -u \
+        | grep -vxE 'backend|frontend|e2e|docs|\..*'); do
+      grep -qw "verify-$dir" <<<"$recipes" \
+        || { echo "$dir/ has no checks: add a verify-$dir recipe (lint + tests) to the justfile."; exit 1; }
+      if git ls-files --cached --others --exclude-standard "$dir" \
+          | grep -E '(^|/)(Dockerfile|requirements[^/]*\.txt|pyproject\.toml|package\.json|Cargo\.toml|go\.mod)$' >/dev/null; then
+        grep -qE "/$dir([^[:alnum:]_-]|$)" .github/dependabot.yml \
+          || { echo "$dir/ has dependencies but no entry in .github/dependabot.yml."; exit 1; }
+      fi
+      just "verify-$dir"
+    done
+
+# The only crates domain may use: stable foundations a project never swaps out. Widen it as a
+# decision (docs/decisions.md); API, database or runtime crates belong in the other crates.
+domain_crates := "thiserror uuid time"
 
 lint-backend: migrate
+    cd backend && ! cargo metadata --no-deps --format-version 1 --locked \
+      | jq -r '.packages[] | select(.name == "domain") | .dependencies[] | select(.kind == null) | .name' \
+      | grep -vxF -e {{ replace(domain_crates, " ", " -e ") }} \
+      || { echo "domain may only use: {{ domain_crates }} (justfile domain_crates)"; exit 1; }
     cd backend && cargo fmt --check
     # Any warning fails, cargo's own too
     cd backend && CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets --locked
