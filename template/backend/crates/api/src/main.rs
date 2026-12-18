@@ -14,6 +14,9 @@ use tracing_subscriber::EnvFilter;
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
+// The settings' defaults, here only (CLAUDE.md, Settings and constants).
+const DEFAULT_BIND_ADDR: &str = "0.0.0.0:8080";
+
 #[tokio::main]
 async fn main() -> ExitCode {
     init_tracing();
@@ -45,15 +48,20 @@ fn init_tracing() {
     }
 }
 
+/// A setting: unset and empty are the same, so compose can pass `${NAME:-}` through.
+fn setting(name: &str) -> Option<String> {
+    env::var(name).ok().filter(|v| !v.is_empty())
+}
+
 fn required(name: &str) -> Result<String, BoxError> {
-    env::var(name).map_err(|_| format!("{name} is not set").into())
+    setting(name).ok_or_else(|| format!("{name} is not set").into())
 }
 
 async fn serve() -> Result<(), BoxError> {
     let pool = app::connect(&required("DATABASE_URL")?).await?;
 
-    let addr: SocketAddr = env::var("BIND_ADDR")
-        .unwrap_or_else(|_| "0.0.0.0:8080".into())
+    let addr: SocketAddr = setting("BIND_ADDR")
+        .unwrap_or_else(|| DEFAULT_BIND_ADDR.into())
         .parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
     tracing::info!(%addr, "listening");
