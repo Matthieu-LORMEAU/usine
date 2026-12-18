@@ -176,6 +176,9 @@ The Stop hook enforces tests and checks. Say "show me the tests first" to stop a
 - **CLAUDE.md rules**: smallest change; no unrequested features or abstractions; no comments
   restating code; no dependency without asking; short replies.
 - **Short, scoped CLAUDE.md files** (root + backend + frontend).
+- **Named settings and constants**: deployment values are env vars with one default, in the
+  entry point; code rules are named consts in their module; instants are UTC, converted to
+  local only at the edge (device for display, a configured zone for local-day rules).
 - **No file-length limits**: they cause arbitrary splitting.
 
 ---
