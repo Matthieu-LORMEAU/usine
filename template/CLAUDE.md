@@ -33,6 +33,23 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 - No checks the types already guarantee. Delete dead code, don't comment it out.
 - Replies: what changed + check status. No essays.
 
+## Settings and constants
+No value with a meaning hardcoded where it's used (a URL, a limit, a delay, a schedule, a time
+zone, a model): name it once, at the level that owns it.
+- Changes per deployment (URLs, keys, schedules, time zone): an env var, read and validated once
+  at startup in the entry point (backend: `api/src/main.rs`; a component: its main), its default
+  a `const` there and only there. compose.yaml passes it as `${NAME:-}` (empty means unset), no
+  second default; the README lists it. Only variables compose alone uses (the dev database
+  password) keep their default in compose.
+- A rule of the code (caps, batch sizes, retries, timeouts, poll intervals): a named `const` at
+  the top of the module that owns it, with its why. Needed in two places: one source, or a
+  comment linking the copies.
+- Time: instants are UTC everywhere (`timestamptz`, RFC 3339 in the API). Convert to local only
+  at the edge that needs it: the frontend shows instants in the device's time zone and locale;
+  the backend converts with a configured zone (an env var, passed as a query parameter:
+  `AT TIME ZONE $n`) only for a business rule on local days or hours, or text an LLM reads.
+  No zone or locale hardcoded in a query or a component.
+
 ## Safety
 - Never log or return secrets, passwords, tokens, cookies or personal data (emails, names):
   log ids. Error details shown to users must not leak internals.
