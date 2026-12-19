@@ -11,7 +11,7 @@ tools, not by you reading every line.
 
 `template/` is a complete, working project (a small example feature, health check, errors, CI,
 a production-like local stack), not just config. `new.sh` / `new.ps1` copy it into a new
-folder with the project's name (see README.md). Section 15 says what is validated and how.
+folder with the project's name (see README.md). Section 11 says how it is validated.
 
 ---
 
@@ -136,7 +136,7 @@ Rust DTOs + routes (utoipa)  ──▶  openapi.json  ──▶  ng-openapi-gen 
 | `just verify-components` | before finishing (Stop hook), CI | each other top-level folder of code (a worker, a CLI) has its own `verify-<folder>` recipe, run here, and a Dependabot entry if it has dependencies |
 | CI `check` | every PR | the above + coverage ≥ 80 % (both sides, every file but generated code and wiring), cargo-deny, npm audit, generated-code check, Docker images + Playwright. Rust builds and image layers are cached between runs |
 
-**Hooks** (`.claude/settings.json`, run with `bash`, need `jq`):
+**Hooks** (`.claude/settings.json`, run in the dev container):
 - **PostToolUse**: formats each edited file (rustfmt with the pinned toolchain, prettier).
 - **Stop**: the AI can't finish until (1) changed source comes with a changed test and
   (2) the checks for the areas it touched and the Playwright main flows pass. Details:
@@ -165,21 +165,13 @@ in parallel (one throwaway database each), Playwright covers only main flows.
 4. **AI ends** with criterion → test name → layer and the defaults it took. **You check only this.**
 
 The Stop hook enforces tests and checks. Say "show me the tests first" to stop at red.
-(A wait on test names was dropped: in a 15-step trial it was approved unchanged every time.)
 
 ---
 
 ## 7. Staying lean
 
-- **Tools remove bloat**: clippy and rustfmt, `knip` (unused TS files/exports/deps),
-  angular-eslint, prettier.
-- **CLAUDE.md rules**: smallest change; no unrequested features or abstractions; no comments
-  restating code; no dependency without asking; short replies.
-- **Short, scoped CLAUDE.md files** (root + backend + frontend).
-- **Named settings and constants**: deployment values are env vars with one default, in the
-  entry point; code rules are named consts in their module; instants are UTC, converted to
-  local only at the edge (device for display, a configured zone for local-day rules).
-- **No file-length limits**: they cause arbitrary splitting.
+Tools remove bloat (clippy, rustfmt, knip, angular-eslint, prettier); short, scoped CLAUDE.md
+files ask for the smallest change and named settings. No file-length limits: they split arbitrarily.
 
 ---
 
@@ -208,12 +200,9 @@ The Stop hook enforces tests and checks. Say "show me the tests first" to stop a
 | A page that works but looks broken (cut off, overlapping, unusable on a phone) | Playwright runs the flows at desktop and phone width and saves a screenshot of each; the AI reads them after a UI change |
 | Inline or third-party scripts | Content-Security-Policy in nginx, checked by Playwright |
 
-**Permissions** (`.claude/settings.json`):
-- *allow*: routine commands (just, cargo check/test/clippy, ng, git add/commit/switch).
-- *ask*: adding dependencies, git push/reset/restore/checkout/clean, and editing the files
-  that define the guardrails (justfile, `.claude/`, `.github/`, `.devcontainer/`) or configure
-  the checks (lint, toolchain, coverage and TypeScript settings).
-- *deny*: editing generated code, reading/editing `.env`, force push.
+**Permissions** (`.claude/settings.json`): routine commands are allowed; adding dependencies,
+discarding git commands and editing the files that define or configure the checks ask; editing
+generated code, `.env` and force push are denied.
 
 The dev container starts Claude Code in auto mode (set once in the project's Claude settings
 volume; a project's settings.json can't set it): routine commands run without a prompt, the
@@ -231,7 +220,7 @@ http://localhost:8080 ─▶ frontend:8080 (nginx-unprivileged)
 migrate (one-shot) runs before the backend starts
 ```
 
-- `just up` builds and runs the images; CI runs Playwright against the same stack.
+- `docker compose up --build` builds and runs the images; CI runs Playwright against the same stack.
 - Same origin for the API: no CORS. Only nginx publishes a port. Its config is a template
   filled from the environment (`BACKEND_URL`, the container's DNS), so the image runs on a host
   other than this stack; HSTS once served over HTTPS.
@@ -247,15 +236,11 @@ The dev container is where you and the AI develop: same Rust, Node, tools, Claud
 running Postgres on every machine. `docker compose run --rm dev` opens it (only Docker needed,
 any editor edits the files).
 
-- Starts as root to give the container user your user id on Linux hosts (so both can write the
-  files) and to fix volume ownership, then continues as `vscode`.
-- Asks once for your git name and email (stored in the project's `.git/config`).
-- Installs npm dependencies only when a lockfile changed, applies migrations.
-- Docker-based commands (`just up`, `just e2e-stack`) run on the host or in CI (the host needs
-  only Docker and just; Playwright runs in the dev container). `just e2e` runs Playwright
+- The Docker stack (`docker compose up`, `just e2e-stack`) runs on the host or in CI (the host
+  needs only Docker and just; Playwright runs in the dev container). `just e2e` runs Playwright
   inside the container against dev servers.
-- The Stop hook's checks always run in the dev container: started from the host, it runs itself
-  there (`docker compose run --rm -T dev`). Docker is the only thing the computer needs.
+- The hooks always run in the dev container: started from the host, they run themselves there
+  (`docker compose run --rm -T dev`). Docker is the only thing the computer needs.
 
 ---
 
@@ -269,42 +254,16 @@ any editor edits the files).
 4. From now on: describe features as acceptance criteria; the AI works on branches via `/tdd`.
    When the notes example has served its purpose: `just remove-example`.
 
-**The blueprint repo itself**: `template/` is the product; `new.sh`, `new.ps1`, this file and
-the review prompt stay here and never reach a project. Its `template` workflow creates a
-project on Linux, macOS and Windows (bash, PowerShell 5.1 and 7), checks that it is clean (no
-placeholders, LF endings, executable scripts), then starts its dev container
-(`docker compose run`), runs all its CI checks inside, runs the Docker stack with Playwright,
+**The blueprint repo itself**: `template/` is the product; `new.sh`, `new.ps1` and this file stay
+here and never reach a project. Its `template` workflow creates a project on Linux, macOS and
+Windows (bash, PowerShell 5.1 and 7), checks that it is clean (no placeholders, LF endings,
+executable scripts), then starts its dev container (`docker compose run`), runs all its CI checks inside, runs the Docker stack with Playwright,
 removes the example and runs every check again. Weekly too, so a new tool or image release
 that breaks new projects is noticed. Its Dependabot updates `template/`.
 
 ---
 
-## 12. Decisions
-
-Settled decisions live in `docs/decisions.md`, one line each with the reason, so the AI
-doesn't re-debate them.
-
----
-
-## 13. Template contents
-
-| File | Purpose |
-|---|---|
-| `README.md` | the project's own README (how to start, commands, what's included) |
-| `CLAUDE.md`, `backend/CLAUDE.md`, `frontend/CLAUDE.md` | AI rules, short and scoped |
-| `.claude/settings.json`, `hooks/`, `skills/tdd/` | permissions, format + Stop gate, TDD workflow |
-| `justfile` | migrate / reset-db / sql / quick / verify / audit / gen-api / e2e / up / remove-example |
-| `backend/` | workspace, lints, skeleton (example, health, errors), tests, `Cargo.lock`, `.sqlx` |
-| `frontend/` | Angular app + lockfile, eslint, prettier, knip, proxy, error interceptor, nginx + security headers |
-| `e2e/` | Playwright config + lockfile, smoke, example and accessibility tests |
-| `compose.yaml` | dev container + database, local production-like stack |
-| `.devcontainer/` | dev image (all tools baked in, versions in `tool-versions`), start script |
-| `.github/` | CI, dependency approval, Dependabot |
-| `docs/decisions.md` | decision log |
-
----
-
-## 14. Trade-offs
+## 12. Trade-offs
 
 - Two languages, two toolchains.
 - Rust compiles slowly; mitigated by the target volume, `cargo check`, per-crate tests, and
@@ -314,20 +273,16 @@ doesn't re-debate them.
 
 ---
 
-## 15. Validation status (December 2026)
+## 13. Checked by hand (December 2026)
 
-Proven by the blueprint's `template` workflow on every pull request and weekly (see section 11).
-It runs the same commands as a project's own `check` workflow (all checks in the dev container,
-then Playwright against the Docker stack), with the example and again after
-`just remove-example`.
-Checked by hand in addition:
+Beyond the `template` workflow (section 11):
 - `new.sh` from Git Bash (also piped, and from the private repository through `gh api`) and
   `new.ps1` on Windows PowerShell 5.1, including without a git identity.
 - squawk accepts the documented concurrent-index migration and rejects it without the
   `-- no-transaction` recipe; the Stop hook's `QUESTION:` detection only accepts the start of
   the message.
 
-## 16. Later / not now
+## 14. Later / not now
 
 - Git worktrees for parallel AI sessions.
 - Split `app`/`api` by feature into more crates when compile times grow (around 10x the code).
