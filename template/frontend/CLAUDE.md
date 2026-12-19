@@ -14,7 +14,6 @@ Follow the official Angular style guide and CLI defaults. Create files with `npx
 - Errors from the API are Problem Details. `problemInterceptor` (src/app/errors.ts) shows their
   `detail` for every call; components only catch to stop their own work.
 - See src/app/notes/ as the example: a page, its spec, its route. <!-- example: notes -->
-- Strict TS + strictTemplates; eslint blocks `any`, `!` and `as` casts (except in tests).
 - Accessible by default: semantic HTML, labels on inputs, keyboard usable. angular-eslint's
   accessibility rules and axe (in e2e) check it.
 - Fits a phone: the e2e flows also run at phone width; wide content stacks or scrolls, long
@@ -23,7 +22,6 @@ Follow the official Angular style guide and CLI defaults. Create files with `npx
   e2e/test-results/*/test-finished-1.png. Read those images: tests pass on a page that is cut
   off, overlapping or unstyled. So a flow ends on its page full of data, not after a delete
   (deleting gets a flow of its own).
-- No inline `<script>` or third-party scripts: the Content-Security-Policy blocks them.
 - Tests: `*.spec.ts` next to the file, testing behavior (what the user sees), not internals.
   Main user flows: Playwright in /e2e. After a click that opens another page, wait for that page
   (its heading) before filling: a field of the same name on the old page takes the text otherwise.

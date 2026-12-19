@@ -48,7 +48,7 @@ verify-components:
 # decision (docs/decisions.md); API, database or runtime crates belong in the other crates.
 domain_crates := "thiserror uuid time"
 
-lint-backend: migrate
+lint-backend: migrate && prepare
     cd backend && ! cargo metadata --no-deps --format-version 1 --locked \
       | jq -r '.packages[] | select(.name == "domain") | .dependencies[] | select(.kind == null) | .name' \
       | grep -vxF -e {{ replace(domain_crates, " ", " -e ") }} \
@@ -56,9 +56,6 @@ lint-backend: migrate
     cd backend && cargo fmt --check
     # Any warning fails, cargo's own too
     cd backend && CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets --locked
-    # Keeps backend/.sqlx in step with the queries (the Docker build compiles without a database);
-    # commit it with the change. CI fails if the committed cache is stale.
-    cd backend && cargo sqlx prepare --workspace -- --all-targets
 
 verify-backend: lint-backend
     cd backend && cargo nextest run --workspace --locked
@@ -73,7 +70,8 @@ lint-frontend:
 verify-frontend: lint-frontend
     cd frontend && npx ng test --watch=false
 
-# Regenerate backend/.sqlx after changing a query or the schema (verify does it too)
+# Regenerate backend/.sqlx after changing a query or the schema (verify does it too): the Docker
+# build compiles without a database. Commit it with the change; CI fails if it is stale.
 prepare:
     cd backend && cargo sqlx prepare --workspace -- --all-targets
 
@@ -107,13 +105,6 @@ e2e-stack:
     docker compose up -d --build --wait
     docker compose run --rm dev bash -c 'cd e2e && BASE_URL=http://frontend:8080 npx playwright test' \
       || (docker compose logs --tail 50 && exit 1)
-
-# Production-like stack on http://localhost:8080
-up:
-    docker compose up --build
-
-down:
-    docker compose down
 
 # Delete the notes example (backend, frontend, e2e, its doc lines), reset the dev database, regenerate
 remove-example:

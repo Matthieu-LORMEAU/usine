@@ -16,7 +16,6 @@ tell_human() {
   printf '{"systemMessage": %s}\n' "$(printf 'Stop gate: %s' "$1" | jq -Rs .)"
   exit 0
 }
-command -v jq >/dev/null || { echo '{"systemMessage":"Stop gate: jq is missing, checks were NOT run."}'; exit 0; }
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
 # Waiting for the human (a question, the TDD checkpoint): nothing to verify yet. Only a message

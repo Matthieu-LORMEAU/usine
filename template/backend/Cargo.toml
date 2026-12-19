@@ -4,7 +4,6 @@ members = ["crates/*"]
 
 [workspace.package]
 edition = "2024"
-rust-version = "1.100"
 publish = false
 
 # Versions checked Dec 2026. A new dependency needs the owner's OK (CI enforces it on Cargo.lock):

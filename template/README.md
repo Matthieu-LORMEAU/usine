@@ -51,7 +51,6 @@ Optional, in a `.env` file next to `compose.yaml` (never committed):
 | `just sql "<query>"` | run SQL on the dev database (`EXPLAIN ANALYZE ...` for a slow query) |
 | `just gen-api` | regenerate the typed Angular client from the backend's OpenAPI |
 | `just e2e` | Playwright main flows (inside the container) |
-| `just up` / `just down` | production-like stack (on your computer) |
 | `just remove-example` | delete the notes example <!-- example: notes --> |
 
 ## What's included
