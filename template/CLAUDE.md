@@ -66,6 +66,5 @@ zone, a model): name it once, at the level that owns it.
 ## Never
 - Edit generated code: frontend/src/app/api/, backend/.sqlx/ (regenerate instead).
 - Read or edit .env.
-- Silence checks: `unwrap()`, `unsafe`, `#[allow]`, panics, `any`, `as` casts, `!`, `@ts-ignore`,
-  `@ts-expect-error` and `eslint-disable` are blocked by lints; if a lint is truly wrong, use
-  `#[expect(lint, reason = "...")]` (Rust) and say so in your reply.
+- Work around a lint: if one is truly wrong, use `#[expect(lint, reason = "...")]` (Rust) and
+  say so in your reply.

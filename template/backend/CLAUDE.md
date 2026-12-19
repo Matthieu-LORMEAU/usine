@@ -13,7 +13,9 @@ api → app → domain,  app → db → domain
   plan, which changes with the data, and code that compiled stops compiling.
 - app: use cases (`place_order`, `checkout`). Coordinates domains and db calls. A use case that
   writes more than once opens a transaction: `let mut tx = pool.begin().await?;` → pass
-  `&mut *tx` to db functions → `tx.commit().await?`. Traits only for external services (mail, payment).
+  `&mut *tx` to db functions → `tx.commit().await?`.
+- External services (an LLM, mail, payment) are the only traits: main.rs picks a fake when an env
+  flag is set (e2e sets it, never compose.yaml), which also turns scheduled jobs off.
 - api: Axum routes, OpenAPI (utoipa). Handlers are thin: parse → app → respond.
 
 ## Conventions
@@ -45,10 +47,6 @@ api → app → domain,  app → db → domain
   from app code, not in a migration (the 5 s timeout would stop it).
 - After changing SQL or the schema: `just prepare` (verify does it too), commit .sqlx/ with the change.
 - After changing routes/DTOs: `just gen-api`.
-- External service (an LLM, mail, payment): a trait in app, its HTTP client behind it with the
-  timeout as a named `const`, and a fake that main.rs picks only when an env flag is set (e2e
-  sets it, never compose.yaml), so tests never call the real service. The same flag switches
-  scheduled jobs off, so they don't race the tests.
 
 ## Tests
 - domain: plain `#[test]` + proptest for validated types. No DB.
