@@ -5,14 +5,18 @@
 #   exit 0 + systemMessage → Claude may stop, and the human sees why the work is NOT verified
 set -uo pipefail
 input=$(cat)
+cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
+# Claude on the host: the checks need the dev container's tools, so the gate runs in there.
+if ! command -v just >/dev/null && command -v docker >/dev/null; then
+  exec docker compose --progress quiet run --rm -T dev bash .claude/hooks/stop-gate.sh <<<"$input"
+fi
 
 tell_human() {
   printf '{"systemMessage": %s}\n' "$(printf 'Stop gate: %s' "$1" | jq -Rs .)"
   exit 0
 }
 command -v jq >/dev/null || { echo '{"systemMessage":"Stop gate: jq is missing, checks were NOT run."}'; exit 0; }
-command -v just >/dev/null || tell_human "'just' is missing, checks were NOT run. Run Claude inside the dev container: docker compose run --rm dev"
-cd "${CLAUDE_PROJECT_DIR:-.}" && git rev-parse --git-dir >/dev/null 2>&1 || exit 0
+git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
 # Waiting for the human (a question, the TDD checkpoint): nothing to verify yet. Only a message
 # that starts with QUESTION: counts, so the word elsewhere in a reply doesn't skip the checks.
@@ -22,11 +26,11 @@ grep -qE '^[[:space:]*#>]*QUESTION:' <<<"$first_line" && exit 0
 state=.claude/.state
 mkdir -p "$state"
 
-block() {
-  local n=$(( $(cat "$state/blocks" 2>/dev/null || echo 0) + 1 ))
-  if [ "$n" -gt 5 ]; then
+block() { # $2: attempts before Claude may stop anyway
+  local max=${2:-5} n=$(( $(cat "$state/blocks" 2>/dev/null || echo 0) + 1 ))
+  if [ "$n" -gt "$max" ]; then
     rm -f "$state/blocks"
-    tell_human "checks still fail after 5 attempts, so Claude stopped. The work is NOT verified."
+    tell_human "still blocked after $max attempt(s), so Claude stopped. The work is NOT verified: $(head -n 1 <<<"$1")"
   fi
   echo "$n" > "$state/blocks"
   echo "$1" >&2
@@ -66,6 +70,8 @@ if [ -n "$src" ]; then
   [ -n "$test_files" ] || [ "${rust_tests:-0}" -gt 0 ] \
     || block "Source changed but no test was added or changed ($(tr '\n' ' ' <<<"$src" | cut -c1-200)). Use the tdd skill: tests for the new behavior first."
 fi
+
+command -v just >/dev/null || block "Neither just nor docker found: the checks can't run. Install Docker, or run Claude inside the dev container (docker compose run --rm dev)." 1
 
 # Run only the checks for what changed, within a time budget (the hook timeout is 30 min).
 deadline=$(( $(date +%s) + ${STOP_GATE_BUDGET:-1500} ))

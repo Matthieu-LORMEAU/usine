@@ -34,7 +34,7 @@ for dir in frontend e2e; do
     (cd "$dir" && npm ci --no-audit --no-fund --loglevel=error)
     echo "$hash" >"$dir/node_modules/.lock-hash"
   fi
-done
+done >&2 # stdout may be the Stop hook's JSON
 
 # A failing migration must not lock you out of the container that fixes it.
 just migrate >/dev/null || echo "Migrations failed (see above): fix the migration, then 'just migrate' (or 'just reset-db')." >&2

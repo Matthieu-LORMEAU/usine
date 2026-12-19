@@ -55,7 +55,7 @@ $committed: $(pwd)
 Next:
   cd $name
   docker compose run --rm dev     # shell with every tool (first time ~10 min, then seconds)
-  claude                          # inside it: describe the feature you want
+  claude                          # inside it (or on your computer): describe the feature you want
 Edit the files with any editor. The README lists the commands.
 EOF
 }

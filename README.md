@@ -55,6 +55,9 @@ docker compose run --rm dev   # a shell with every tool and a database (first ti
 claude                        # inside it: describe the feature you want
 ```
 
+`claude` also works outside the container, on your computer: its checks still run in the
+container.
+
 `docker compose up --build` runs the app itself on http://localhost:8080. The project's own
 README lists its commands.
 

@@ -12,6 +12,8 @@ docker compose run --rm dev   # a shell with every tool and a database (first ti
 claude                        # inside it: describe the feature you want
 ```
 
+- `claude` also works on your computer, outside the container: the checks it must pass still
+  run in the container. Inside, Claude has every tool at hand, so prefer it.
 - The first start asks for your name and email for git commits (kept in this project).
 - Claude Code starts in auto mode: routine commands run without asking; adding a dependency,
   editing the checks, `git push` and commands that discard work still ask (`/config` to change).
