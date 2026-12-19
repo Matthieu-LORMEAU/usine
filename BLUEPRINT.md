@@ -254,6 +254,8 @@ any editor edits the files).
 - Docker-based commands (`just up`, `just e2e-stack`) run on the host or in CI (the host needs
   only Docker and just; Playwright runs in the dev container). `just e2e` runs Playwright
   inside the container against dev servers.
+- The Stop hook's checks always run in the dev container: started from the host, it runs itself
+  there (`docker compose run --rm -T dev`). Docker is the only thing the computer needs.
 
 ---
 

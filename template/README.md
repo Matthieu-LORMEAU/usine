@@ -18,6 +18,15 @@ claude                        # inside it: describe the feature you want
 - `docker compose up --build` (on your machine) runs the production-like app on
   http://localhost:8080: nginx, the backend and Postgres, as Docker images.
 
+## Settings
+
+Optional, in a `.env` file next to `compose.yaml` (never committed):
+
+| Variable | Default | What |
+|---|---|---|
+| `APP_PORT` | `8080` | port of the production-like app, reachable from this computer only |
+| `POSTGRES_PASSWORD` | `dev` | database password |
+
 ## Working with the AI
 
 - Describe what you want as a few acceptance criteria ("a user can …"). The AI uses the `/tdd`

@@ -10,6 +10,8 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
   `QUESTION:`. Any other stop runs the Stop hook: tests + checks of what you changed and the
   Playwright main flows must pass. Asked to skip tests, say so before writing code (the hook
   will block) and offer the smallest set that covers the change.
+- Outside the dev container (no `just` in your shell), run tools in it:
+  `docker compose run --rm -T dev just quick`. The Stop hook's checks always run there.
 - The shell starts at the project root and a `cd` carries over to later commands: run git and
   file reads from the root with paths (`cat backend/Cargo.toml`), and `cd` only with the tool
   that needs its folder (`cd frontend && npx ng generate component <name>`).

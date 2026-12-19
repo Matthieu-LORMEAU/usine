@@ -5,14 +5,19 @@
 #   exit 0 + systemMessage → Claude may stop, and the human sees why the work is NOT verified
 set -uo pipefail
 input=$(cat)
+cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
+# The checks always run in the dev container (its pinned tools): from the host, through Docker.
+if [ ! -f /.dockerenv ]; then
+  command -v docker >/dev/null || { echo '{"systemMessage":"Stop gate: Docker is missing, checks were NOT run."}'; exit 0; }
+  exec docker compose --progress quiet run --rm -T dev bash .claude/hooks/stop-gate.sh <<<"$input"
+fi
 
 tell_human() {
   printf '{"systemMessage": %s}\n' "$(printf 'Stop gate: %s' "$1" | jq -Rs .)"
   exit 0
 }
 command -v jq >/dev/null || { echo '{"systemMessage":"Stop gate: jq is missing, checks were NOT run."}'; exit 0; }
-command -v just >/dev/null || tell_human "'just' is missing, checks were NOT run. Run Claude inside the dev container: docker compose run --rm dev"
-cd "${CLAUDE_PROJECT_DIR:-.}" && git rev-parse --git-dir >/dev/null 2>&1 || exit 0
+git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
 # Waiting for the human (a question, the TDD checkpoint): nothing to verify yet. Only a message
 # that starts with QUESTION: counts, so the word elsewhere in a reply doesn't skip the checks.

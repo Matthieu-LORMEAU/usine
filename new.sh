@@ -58,6 +58,8 @@ Next:
   claude                          # inside it: describe the feature you want
 Edit the files with any editor. The README lists the commands.
 EOF
+  # Every tool (Rust, Node, Postgres, browsers) lives in the dev container: Docker is all the computer needs.
+  command -v docker >/dev/null || echo "Docker is missing: install it first, https://docs.docker.com/get-docker/" >&2
 }
 
 main "$@"
