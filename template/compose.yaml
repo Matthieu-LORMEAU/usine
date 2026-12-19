@@ -1,5 +1,5 @@
 # Development: `docker compose run --rm dev` opens a shell with every tool and a database.
-# Production-like stack (`just up`, CI's end-to-end tests): http://localhost:8080
+# Production-like stack (`just up`, CI's end-to-end tests): http://localhost:8080 (APP_PORT)
 # Local only: the passwords below are dev defaults.
 
 services:
@@ -39,6 +39,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
       interval: 5s
       retries: 10
+    restart: unless-stopped
     # no ports: only reachable inside the Docker network
 
   # One-shot: applies migrations, then exits.
@@ -59,6 +60,7 @@ services:
       DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/app
       LOG_FORMAT: json
       RUST_LOG: info
+    restart: unless-stopped
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -66,8 +68,9 @@ services:
 
   frontend:
     build: ./frontend
+    restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "127.0.0.1:${APP_PORT:-8080}:8080" # this computer only
     depends_on:
       backend:
         condition: service_healthy
