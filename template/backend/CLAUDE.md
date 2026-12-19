@@ -49,8 +49,6 @@ api → app → domain,  app → db → domain
   timeout as a named `const`, and a fake that main.rs picks only when an env flag is set (e2e
   sets it, never compose.yaml), so tests never call the real service. The same flag switches
   scheduled jobs off, so they don't race the tests.
-- clippy's `as_conversions` fires on a SQLx type override (`col AS "col: _"`): silence it on
-  that function with `#[expect(clippy::as_conversions, reason = "sqlx type override")]`.
 
 ## Tests
 - domain: plain `#[test]` + proptest for validated types. No DB.

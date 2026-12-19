@@ -56,7 +56,7 @@ Write-Host ""
 Write-Host "Next:"
 Write-Host "  cd $Name"
 Write-Host "  docker compose run --rm dev     # shell with every tool (first time ~10 min, then seconds)"
-Write-Host "  claude                          # inside it (or on your computer): describe the feature you want"
+Write-Host "  claude                          # inside it: describe the feature you want"
 Write-Host "Edit the files with any editor. The README lists the commands."
 # Every tool (Rust, Node, Postgres, browsers) lives in the dev container: Docker is all the computer needs.
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {

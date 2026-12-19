@@ -6,8 +6,9 @@
 set -uo pipefail
 input=$(cat)
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
-# Claude on the host: the checks need the dev container's tools, so the gate runs in there.
-if ! command -v just >/dev/null && command -v docker >/dev/null; then
+# The checks always run in the dev container (its pinned tools): from the host, through Docker.
+if [ ! -f /.dockerenv ]; then
+  command -v docker >/dev/null || { echo '{"systemMessage":"Stop gate: Docker is missing, checks were NOT run."}'; exit 0; }
   exec docker compose --progress quiet run --rm -T dev bash .claude/hooks/stop-gate.sh <<<"$input"
 fi
 
@@ -26,11 +27,11 @@ grep -qE '^[[:space:]*#>]*QUESTION:' <<<"$first_line" && exit 0
 state=.claude/.state
 mkdir -p "$state"
 
-block() { # $2: attempts before Claude may stop anyway
-  local max=${2:-5} n=$(( $(cat "$state/blocks" 2>/dev/null || echo 0) + 1 ))
-  if [ "$n" -gt "$max" ]; then
+block() {
+  local n=$(( $(cat "$state/blocks" 2>/dev/null || echo 0) + 1 ))
+  if [ "$n" -gt 5 ]; then
     rm -f "$state/blocks"
-    tell_human "still blocked after $max attempt(s), so Claude stopped. The work is NOT verified: $(head -n 1 <<<"$1")"
+    tell_human "checks still fail after 5 attempts, so Claude stopped. The work is NOT verified."
   fi
   echo "$n" > "$state/blocks"
   echo "$1" >&2
@@ -70,8 +71,6 @@ if [ -n "$src" ]; then
   [ -n "$test_files" ] || [ "${rust_tests:-0}" -gt 0 ] \
     || block "Source changed but no test was added or changed ($(tr '\n' ' ' <<<"$src" | cut -c1-200)). Use the tdd skill: tests for the new behavior first."
 fi
-
-command -v just >/dev/null || block "Neither just nor docker found: the checks can't run. Install Docker, or run Claude inside the dev container (docker compose run --rm dev)." 1
 
 # Run only the checks for what changed, within a time budget (the hook timeout is 30 min).
 deadline=$(( $(date +%s) + ${STOP_GATE_BUDGET:-1500} ))
