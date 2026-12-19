@@ -65,6 +65,7 @@ verify-backend: lint-backend
 
 lint-frontend:
     cd frontend && npx prettier --check .
+    frontend/node_modules/.bin/prettier --check e2e
     cd frontend && npx ng lint
     cd frontend && npx knip
     cd frontend && npx ng build
