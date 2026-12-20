@@ -18,8 +18,13 @@ if [ "$(id -u)" = 0 ]; then
     usermod -o -u "$uid" vscode
   fi
   # Named volumes are created root-owned.
-  chown vscode:vscode /home/vscode/build frontend/node_modules e2e/node_modules \
-    /home/vscode/.claude "$CARGO_HOME/registry"
+  volumes=(/home/vscode/build frontend/node_modules e2e/node_modules /home/vscode/.claude
+    "$CARGO_HOME/registry")
+  chown vscode:vscode "${volumes[@]}"
+  # Files a root process left (`docker compose exec` runs as root) make npm ci and ng build fail
+  # with EACCES: give them back (under a second, -xdev keeps each search on its own mount).
+  [ "$uid" = 0 ] || find "${volumes[@]}" /workspace -xdev ! -user vscode \
+    -exec chown -h vscode:vscode {} +
   exec setpriv --reuid=vscode --regid=vscode --init-groups "${caps[@]}" \
     env HOME=/home/vscode USER=vscode bash "$0" "$@"
 fi

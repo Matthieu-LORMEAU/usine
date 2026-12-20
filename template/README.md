@@ -25,7 +25,7 @@ Optional, in a `.env` file next to `compose.yaml` (never committed):
 | Variable | Default | What |
 |---|---|---|
 | `APP_PORT` | `8080` | port of the production-like app, reachable from this computer only |
-| `POSTGRES_PASSWORD` | `dev` | database password |
+| `POSTGRES_PASSWORD` | `dev` | database password, read only when the database volume is created: changing it later fails every connection with "password authentication failed" (`ALTER USER postgres PASSWORD '…'` in the database too, or delete the volume) |
 
 ## Working with the AI
 
