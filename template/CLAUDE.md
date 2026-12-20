@@ -23,7 +23,12 @@ Settled decisions are in docs/decisions.md: don't re-debate them, propose an upd
 
 ## Lean
 - Smallest idiomatic change that solves the task, with the standard tool for the job.
-  No unrequested features, options, abstractions or refactors.
+  No unrequested features, options or abstractions.
+- Remove before you add. Before adding code, a rule, a setting or a special case, check whether
+  something already there is wrong, redundant or no longer needed, and fix, replace or delete it
+  instead. A patch on top of a patch is a smell. Refactoring is part of every task, not a cleanup
+  for later (boy scout rule): leave the code the task touches cleaner than you found it. Report
+  lines added and removed.
 - Idiomatic means the current recommended way for the version in use (Rust 2024, Angular 22:
   signals, signal forms): check the official docs, don't write from older habits.
 - Never hand-roll what a library built for the task already solves (autocomplete, maps,
