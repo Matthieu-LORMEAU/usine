@@ -33,6 +33,11 @@ server {
         add_header Cache-Control "no-cache" always;
     }
 
+    # Hidden files (/.env, /.git/config) are never served: a plain 404, not the home page.
+    location ~ /\.(?!well-known/) {
+        return 404;
+    }
+
     # Build output has content hashes in file names: safe to cache forever.
     location ~* \.(?:js|css)$ {
         include /etc/nginx/snippets/security-headers.conf;

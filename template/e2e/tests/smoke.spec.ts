@@ -30,3 +30,10 @@ test("nginx sends the security headers", async ({ request }) => {
   expect(headers["content-security-policy"]).toContain("script-src 'self'");
   expect(headers["strict-transport-security"]).toBe("max-age=31536000");
 });
+
+test("hidden files are a 404, not the home page", async ({ request }) => {
+  test.skip(!process.env["BASE_URL"], "only nginx refuses them, ng serve doesn't");
+  for (const path of ["/.env", "/.git/config", "/techniques/.env"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
